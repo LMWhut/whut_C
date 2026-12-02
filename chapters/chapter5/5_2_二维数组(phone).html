@@ -447,7 +447,7 @@ code.inline{word-break:break-word;}
 .section#sec17 .ar,.section#sec18 .ar{zoom:.75!important;}
 </style>
 </head>
-<body><div class="topbar"><h1>第 5 章（二）二维数组</h1><button class="btn-toc" id="btnToc">目录 <span class="arrow">▼</span></button></div><div class="toc-panel" id="tocPanel"><div class="toc-group open"><div class="toc-group-title">开场 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec1">本讲内容</a></div></div><div class="toc-group"><div class="toc-group-title">一、定义与存储 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec2">引例：一张成绩表</a><a href="#sec3">二维数组的定义</a><a href="#sec4">按行连续存放</a><a href="#sec5">数组名、行名与元素地址</a><a href="#sec6">下标到偏移的映射</a></div></div><div class="toc-group"><div class="toc-group-title">二、初始化与遍历 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec7">三种初始化方式</a><a href="#sec8">行可省，列不可省</a><a href="#sec9">用 sizeof 求行列</a><a href="#sec10">二重循环遍历</a><a href="#sec11">三种引用的写法</a></div></div><div class="toc-group"><div class="toc-group-title">三、成绩表与转置 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec12">成绩表：按行填入</a><a href="#sec13">成绩表：完整程序</a><a href="#sec14">转置：思路演示</a><a href="#sec15">矩阵转置：完整函数</a></div></div><div class="toc-group"><div class="toc-group-title">四、函数传参 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec16">二维数组作形参</a><a href="#sec17">列数为什么不能省</a><a href="#sec18">选学：鞍点</a></div></div><div class="toc-group"><div class="toc-group-title">收尾 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec19">随堂检测</a><a href="#sec20">本讲小结</a></div></div></div>
+<body><div class="topbar"><h1>第 5 章（二）二维数组</h1><button class="btn-toc" id="btnToc">目录 <span class="arrow">▼</span></button></div><div class="toc-panel" id="tocPanel"><div class="toc-group open"><div class="toc-group-title">开场 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec1">本讲内容</a></div></div><div class="toc-group"><div class="toc-group-title">一、定义与存储 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec2">引例：一张成绩表</a><a href="#sec3">二维数组的定义</a><a href="#sec4">按行连续存放</a><a href="#sec5">数组名、行名与元素地址</a><a href="#sec6">二维数组是数组的数组</a><a href="#sec7">下标到偏移的映射</a></div></div><div class="toc-group"><div class="toc-group-title">二、初始化与遍历 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec8">三种初始化方式</a><a href="#sec9">行可省，列不可省</a><a href="#sec10">用 sizeof 求行列</a><a href="#sec11">二重循环遍历</a><a href="#sec12">三种引用的写法</a></div></div><div class="toc-group"><div class="toc-group-title">三、成绩表与转置 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec13">成绩表：按行填入</a><a href="#sec14">成绩表：完整程序</a><a href="#sec15">转置：思路演示</a><a href="#sec16">矩阵转置：完整函数</a></div></div><div class="toc-group"><div class="toc-group-title">四、函数传参 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec17">二维数组作形参</a><a href="#sec18">列数为什么不能省</a><a href="#sec19">选学：鞍点</a></div></div><div class="toc-group"><div class="toc-group-title">收尾 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec20">随堂检测</a><a href="#sec21">本讲小结</a></div></div></div>
 <div class="content"><div class="section" id="sec1"><style>
 .section#sec1 .steps-vertical{display:flex;flex-direction:column;gap:12px;height:auto!important;justify-content:flex-start!important;}
 .section#sec1 .step{position:relative;padding:12px 14px 12px 62px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--purple);border-radius:12px;min-height:66px;}
@@ -460,7 +460,12 @@ code.inline{word-break:break-word;}
 .section#sec1 .step-head .n::before{content:"0";}
 .section#sec1 .step-head .t{display:block;font-size:16px;font-weight:700;color:#124f83;line-height:1.35;}
 .section#sec1 .step .d{display:block;margin-top:5px;font-size:14px;line-height:1.5;color:#4d6376;}
-</style><div class="section-title">本讲内容</div><div class="steps-vertical tight">
+</style><div class="section-title">本讲内容</div><style>
+        .slide[data-t="本讲内容"] .steps-vertical{gap:20px;}
+        .slide[data-t="本讲内容"] .steps-vertical .step{padding:18px 28px;}
+        .slide[data-t="本讲内容"] .steps-vertical .step .d{margin-top:6px;line-height:1.4;}
+        .slide[data-t="本讲内容"] .box.tip{margin-top:24px;}
+      </style><div class="steps-vertical tight">
 <div class="step">
 <div class="step-head"><span class="n">1</span><span class="t">定义与存储</span></div>
 <div class="d">由四组并列的一维数组归并为一张二维表，明确行下标与列下标的含义。</div>
@@ -476,13 +481,37 @@ code.inline{word-break:break-word;}
 </div><div class="box tip tight">
 <span class="label">贯穿例子</span>
         本讲以 <code class="inline">int a[2][3]</code> 讲存储，以 <code class="inline">int score[30][5]</code> 讲应用；鞍点一节标为选学，不作为考核内容。
-      </div></div><div class="section" id="sec2"><div class="section-title">引例：三十个学生，三门课程</div><p>某班 30 名学生，每人有学号和 C 语言、高数、英语三门成绩。需要按编号输出每人的四列数据。</p><pre class="code" style="margin-top:0;"><span class="cmt">/* 四组并列的一维数组 */</span>
-<span class="kw">int</span> id[<span class="num">30</span>], c[<span class="num">30</span>], math[<span class="num">30</span>], eng[<span class="num">30</span>];
-
-<span class="cmt">/* 一张二维表：30 行，4 列 */</span>
-<span class="kw">int</span> score[<span class="num">30</span>][<span class="num">4</span>];</pre><div class="box warn tight">
+      </div></div><div class="section" id="sec2"><style>
+.section#sec2 .cmp{display:block;margin:8px 0 6px;}
+.section#sec2 .cmp > .pane{margin:0 0 10px;padding:8px 10px 10px;}
+.section#sec2 .cmp .cap{font-size:14px;line-height:1.35;margin-bottom:6px;}
+.section#sec2 .cmp .grp{margin:0;}
+.section#sec2 .cmp pre.code{font-size:15px!important;line-height:1.3!important;padding:7px 9px;}
+.section#sec2 .cmp .note{font-size:11.5px;line-height:1.45;padding-top:7px;}
+.section#sec2 .cmp .note code.inline{font-size:11px;padding:0 3px;}
+</style><div class="section-title">引例：三十个学生，三门课程</div><p>某班 30 名学生，每人有学号和 C 语言、高数、英语三门成绩。下面两种写法完成同一件事，区别只在数据的组织方式。</p><div class="cmp">
+<div class="pane">
+<div class="cap">做法一：四组并列的一维数组</div>
+<div class="grp">
+<pre class="code"><span class="cmt">/* 四组并列的一维数组 */</span>
+<span class="kw">int</span> id[<span class="num">30</span>];
+<span class="kw">int</span> c[<span class="num">30</span>];
+<span class="kw">int</span> math[<span class="num">30</span>];
+<span class="kw">int</span> eng[<span class="num">30</span>];</pre>
+<div class="note">四个数组彼此独立，取一名学生的四项数据要分别访问四个数组。</div>
+</div>
+</div>
+<div class="pane">
+<div class="cap">做法二：一个二维数组</div>
+<div class="grp">
+<pre class="code"><span class="cmt">/* 一张二维表：30 行 4 列 */</span>
+<span class="kw">int</span> score[<span class="num">30</span>][<span class="num">4</span>];</pre>
+<div class="note">一行就是一名学生的完整记录：行下标 <code class="inline">i</code> 定位学生，列下标 <code class="inline">j</code> 定位课程。</div>
+</div>
+</div>
+</div><div class="box warn tight">
 <span class="label">改用二维数组的原因</span>
-        四组一维数组彼此独立，遍历时要同时维护四个下标，也难以保证四组数据属于同一名学生。写成 <code class="inline">score[i][j]</code> 后，行下标 <code class="inline">i</code> 表示学生，列下标 <code class="inline">j</code> 表示课程，同一名学生的记录落在同一行上。
+        没有行、列关系：遍历时四个下标要同时维护，也难以保证四组数据属于同一名学生。写成 <code class="inline">score[i][j]</code> 后，同一名学生的记录落在同一行上。
       </div><div class="box tip tight">
 <span class="label">适用场合</span>
         行数与列数都固定的数据适合用二维数组组织。本讲后续统一以二行三列的小表演示，便于在一页内完整呈现。
@@ -503,16 +532,69 @@ code.inline{word-break:break-word;}
 </div><div class="box key tight">
 <span class="label">读法</span>
 <code class="inline">a[2][3]</code> 读作「2 行 3 列」。写下标时先写行、后写列，顺序与定义一致。二维数组常被叫作矩阵，但它在内存中仍是一段连续空间。
-      </div></div><div class="section" id="sec4"><div class="section-title">按行连续存放</div><p>设 <code class="inline">int a[2][3] = {{1,2,3},{4,5,6}};</code>，六个元素在内存中的排列如下。</p><div class="ar">
-<div class="ar-row" style="grid-template-columns:repeat(3,150px);gap:8px;justify-content:center;">
-<div class="cellwrap"><div class="ca">0x61FE20</div><div class="ac">1</div><div class="cn">a[0][0]</div></div>
-<div class="cellwrap"><div class="ca">0x61FE24</div><div class="ac">2</div><div class="cn">a[0][1]</div></div>
-<div class="cellwrap"><div class="ca">0x61FE28</div><div class="ac">3</div><div class="cn">a[0][2]</div></div>
+      </div></div><div class="section" id="sec4"><style>
+.section#sec4 .views{display:block;}
+.section#sec4 .view{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin:0 0 10px;}
+.section#sec4 .view-h{font-size:15px;font-weight:700;color:#124f83;line-height:1.3;}
+.section#sec4 .view-s{font-size:11.5px;color:#4d6376;line-height:1.45;margin:3px 0 9px;}
+.section#sec4 .cellwrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.section#sec4 .logi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;}
+.section#sec4 .logi .ac{height:46px;font-size:20px;border-width:2px;width:100%;}
+.section#sec4 .logi .cn{font-size:10.5px;color:#41627c;font-family:Consolas,"Courier New",monospace;white-space:nowrap;}
+.section#sec4 .chain{display:flex;justify-content:center;gap:10px;margin-top:2px;}
+.section#sec4 .g-cells{display:grid;grid-template-columns:repeat(3,50px);gap:3px;}
+.section#sec4 .g-cells .ac{height:46px;font-size:20px;border-width:2px;width:100%;}
+.section#sec4 .g-cells .ca{font-size:9px;color:#5f7d94;font-family:Consolas,"Courier New",monospace;white-space:nowrap;}
+.section#sec4 .g-cap{font-size:11px;color:#41627c;font-weight:700;text-align:center;margin-top:3px;}
+</style><div class="section-title">按行连续存放</div><style>
+        .slide[data-t="按行连续存放"] .views{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:stretch;margin-top:4px;}
+        .slide[data-t="按行连续存放"] .view{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 18px 12px;box-shadow:0 6px 16px rgba(18,79,131,.06);}
+        .slide[data-t="按行连续存放"] .view-h{font-size:27px;font-weight:700;color:var(--blue-700);line-height:1.2;}
+        .slide[data-t="按行连续存放"] .view-s{font-size:19px;color:var(--muted);line-height:1.3;margin:5px 0 10px;}
+        .slide[data-t="按行连续存放"] .logi{display:grid;grid-template-columns:repeat(3,186px);gap:14px 18px;justify-content:center;margin-top:6px;}
+        .slide[data-t="按行连续存放"] .logi .cellwrap .ac{height:92px;font-size:40px;}
+        .slide[data-t="按行连续存放"] .logi .cellwrap .cn{font-size:26px;}
+        .slide[data-t="按行连续存放"] .chain{flex:1;display:flex;justify-content:center;align-items:center;gap:26px;}
+        .slide[data-t="按行连续存放"] .grp{display:flex;flex-direction:column;gap:7px;}
+        .slide[data-t="按行连续存放"] .g-cells{display:grid;grid-template-columns:repeat(3,104px);gap:8px;}
+        .slide[data-t="按行连续存放"] .g-cells .cellwrap .ac{height:92px;font-size:38px;}
+        .slide[data-t="按行连续存放"] .g-cells .cellwrap .ca{font-size:18px;}
+        .slide[data-t="按行连续存放"] .g-cap{text-align:center;font-size:21px;color:#41627c;font-weight:700;line-height:1.2;}
+        .slide[data-t="按行连续存放"] .box.warn{margin-top:14px;}
+      </style><p>设 <code class="inline">int a[2][3] = {{1,2,3},{4,5,6}};</code>：逻辑上是 2 行 3 列，在内存中则按行依次存放。</p><div class="views">
+<div class="view">
+<div class="view-h">逻辑结构</div>
+<div class="view-s">2 行 3 列，行下标取 0、1，列下标取 0、1、2</div>
+<div class="logi">
+<div class="cellwrap"><div class="ac">1</div><div class="cn">a[0][0]</div></div>
+<div class="cellwrap"><div class="ac">2</div><div class="cn">a[0][1]</div></div>
+<div class="cellwrap"><div class="ac">3</div><div class="cn">a[0][2]</div></div>
+<div class="cellwrap"><div class="ac">4</div><div class="cn">a[1][0]</div></div>
+<div class="cellwrap"><div class="ac">5</div><div class="cn">a[1][1]</div></div>
+<div class="cellwrap"><div class="ac">6</div><div class="cn">a[1][2]</div></div>
 </div>
-<div class="ar-row" style="grid-template-columns:repeat(3,150px);gap:8px;justify-content:center;margin-top:6px;">
-<div class="cellwrap"><div class="ca">0x61FE2C</div><div class="ac">4</div><div class="cn">a[1][0]</div></div>
-<div class="cellwrap"><div class="ca">0x61FE30</div><div class="ac">5</div><div class="cn">a[1][1]</div></div>
-<div class="cellwrap"><div class="ca">0x61FE34</div><div class="ac">6</div><div class="cn">a[1][2]</div></div>
+</div>
+<div class="view">
+<div class="view-h">物理结构</div>
+<div class="view-s">6 个 int 连续存放，每个占 4 字节，行与行之间没有空隙</div>
+<div class="chain">
+<div class="grp">
+<div class="g-cells">
+<div class="cellwrap"><div class="ca">0x61FE20</div><div class="ac">1</div></div>
+<div class="cellwrap"><div class="ca">0x61FE24</div><div class="ac">2</div></div>
+<div class="cellwrap"><div class="ca">0x61FE28</div><div class="ac">3</div></div>
+</div>
+<div class="g-cap">第 0 行</div>
+</div>
+<div class="grp">
+<div class="g-cells">
+<div class="cellwrap"><div class="ca">0x61FE2C</div><div class="ac">4</div></div>
+<div class="cellwrap"><div class="ca">0x61FE30</div><div class="ac">5</div></div>
+<div class="cellwrap"><div class="ca">0x61FE34</div><div class="ac">6</div></div>
+</div>
+<div class="g-cap">第 1 行</div>
+</div>
+</div>
 </div>
 </div><div class="box warn tight">
 <span class="label">地址以实际运行为准</span>
@@ -531,17 +613,150 @@ code.inline{word-break:break-word;}
       </div><div class="box tip tight">
 <span class="label">与一维数组的联系</span>
 <code class="inline">a[i]</code> 是二维数组第 <code class="inline">i</code> 行的名字，用法与一维数组名一致；<code class="inline">a[i][j]</code> 才是该行中的第 <code class="inline">j</code> 个元素。
-      </div></div><div class="section" id="sec6"><div class="section-title">下标到偏移的映射</div><pre class="code" style="margin-top:0;">a[i][j]　等价于　a[0][列数 * i + j]
-本例列数为 3：a[1][2]　等价于　a[0][3 * 1 + 2]，即 a[0][5]</pre><div class="table-wrap"><table class="tb" style="margin-top:8px;">
+      </div></div><div class="section" id="sec6"><style>
+.section#sec6 .split{display:block;}
+.section#sec6 .nest{width:auto;margin:0 0 10px;padding:10px 12px 12px;}
+.section#sec6 .nest-h{font-size:12px;margin-bottom:8px;line-height:1.4;}
+.section#sec6 .nest-h b{font-size:13px;}
+.section#sec6 .nrow{display:flex;align-items:center;padding:7px 9px;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;}
+.section#sec6 .nrow-body{flex:1 1 auto;min-width:0;}
+.section#sec6 .nrow + .nrow{margin-top:8px;}
+.section#sec6 .nrow-tag{width:40px;font-size:14px;}
+.section#sec6 .nrow-cap{font-size:9.5px;margin-bottom:3px;}
+.section#sec6 .ncells{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.section#sec6 .nc{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.section#sec6 .nc .ac{width:100%;height:46px;font-size:20px;border-width:2px;border-radius:5px;}
+.section#sec6 .nc .i{font-size:9.5px;}
+.section#sec6 .notes p{font-size:14px;line-height:1.68;}
+.section#sec6 .notes p + p{margin-top:9px;}
+.section#sec6 .notes code.inline{font-size:13px;padding:0 3px;}
+.section#sec6 .box{font-size:13.5px;line-height:1.65;margin-top:10px;}
+.section#sec6 .box code.inline{font-size:13px;}
+</style><div class="section-title">二维数组是数组的数组</div><style>
+        .slide[data-t="二维数组是数组的数组"] .s-body{display:flex;flex-direction:column;}
+        .slide[data-t="二维数组是数组的数组"] .split{flex:1 1 auto;display:grid;grid-template-columns:690px 1fr;gap:46px;align-items:center;padding:0;}
+        .slide[data-t="二维数组是数组的数组"] .nest{width:max-content;margin:0 auto;border:2px solid #b9d3e8;border-radius:16px;background:#f4f9fd;padding:16px 20px 18px;box-shadow:0 6px 16px rgba(18,79,131,.06);}
+        .slide[data-t="二维数组是数组的数组"] .nest-h{font-size:24px;color:#41627c;line-height:1.3;margin-bottom:12px;}
+        .slide[data-t="二维数组是数组的数组"] .nest-h b{font-family:Consolas,"Courier New",monospace;font-size:26px;color:#124f83;}
+        .slide[data-t="二维数组是数组的数组"] .nrow{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;}
+        .slide[data-t="二维数组是数组的数组"] .nrow + .nrow{margin-top:12px;}
+        .slide[data-t="二维数组是数组的数组"] .nrow-body{flex:1 1 auto;min-width:0;}
+        .slide[data-t="二维数组是数组的数组"] .nrow-tag{font-family:Consolas,"Courier New",monospace;font-size:31px;font-weight:700;color:#124f83;width:88px;line-height:1.1;}
+        .slide[data-t="二维数组是数组的数组"] .nrow-cap{font-family:Consolas,"Courier New",monospace;font-size:18px;color:#6b8299;line-height:1.2;margin-bottom:5px;text-align:center;}
+        .slide[data-t="二维数组是数组的数组"] .ncells{display:grid;grid-template-columns:repeat(3,106px);gap:8px;}
+        .slide[data-t="二维数组是数组的数组"] .nc{display:flex;flex-direction:column;align-items:center;gap:3px;}
+        .slide[data-t="二维数组是数组的数组"] .nc .ac{width:100%;height:88px;font-size:40px;border-radius:8px;border-width:2px;}
+        .slide[data-t="二维数组是数组的数组"] .nc .i{font-family:Consolas,"Courier New",monospace;font-size:20px;line-height:1.1;color:#5f7d94;}
+        .slide[data-t="二维数组是数组的数组"] .notes p{font-size:27px;line-height:1.62;color:#2b3f52;margin:0;}
+        .slide[data-t="二维数组是数组的数组"] .notes p + p{margin-top:14px;}
+        .slide[data-t="二维数组是数组的数组"] .notes b{color:#124f83;}
+        .slide[data-t="二维数组是数组的数组"] .notes code.inline{font-size:26px;padding:0 5px;}
+        .slide[data-t="二维数组是数组的数组"] .box{flex:0 0 auto;font-size:28px;line-height:1.55;margin:10px 0 26px;padding:14px 26px;}
+        .slide[data-t="二维数组是数组的数组"] .box code.inline{font-size:27px;}
+      </style><div class="split">
+<div class="nest">
+<div class="nest-h"><b>a</b>　含 2 个元素，每个元素是一个 <b>int[3]</b></div>
+<div class="nrow">
+<div class="nrow-tag">a[0]</div>
+<div class="nrow-body">
+<div class="nrow-cap">int[3]</div>
+<div class="ncells">
+<div class="nc"><div class="ac">1</div><div class="i">[0]</div></div>
+<div class="nc"><div class="ac">2</div><div class="i">[1]</div></div>
+<div class="nc"><div class="ac">3</div><div class="i">[2]</div></div>
+</div>
+</div>
+</div>
+<div class="nrow">
+<div class="nrow-tag">a[1]</div>
+<div class="nrow-body">
+<div class="nrow-cap">int[3]</div>
+<div class="ncells">
+<div class="nc"><div class="ac">4</div><div class="i">[0]</div></div>
+<div class="nc"><div class="ac">5</div><div class="i">[1]</div></div>
+<div class="nc"><div class="ac">6</div><div class="i">[2]</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="notes">
+<p><b>类型怎么读</b>　<code class="inline">int a[2][3];</code> 里，a 的类型是 <code class="inline">int[2][3]</code>：含 2 个元素的数组，每个元素的类型是“含 3 个 int 的数组”。</p>
+<p><b>a[0] 是一整个数组</b>　它由 3 个 int 组成，占 12 字节，不是单个 int。所以它能当行名用，作为表达式时得到这一行首元素的地址。</p>
+<p><b>再下一层才是 int</b>　要取到单个 int，必须写 a[i][j]：先由 i 选出外层的一个元素，再由 j 选出内层的第 j 个 int。</p>
+</div>
+</div><div class="box key">
+<span class="label">为什么地址相同</span>
+<code class="inline">a</code> 与 <code class="inline">a[0]</code> 的地址值相同，因为二者从同一位置开始。<code class="inline">a</code> 是整张表，<code class="inline">a[0]</code> 是它的第一个元素；跨过 <code class="inline">a[0]</code> 加 12 字节，跨过一个 <code class="inline">int</code> 只加 4 字节。
+      </div></div><div class="section" id="sec7"><style>
+.section#sec7 .mem{width:auto;max-width:none;margin:8px 0;padding:9px 8px 8px;border-radius:10px;}
+.section#sec7 .chain{display:flex;justify-content:center;gap:10px;}
+.section#sec7 .grp{display:flex;flex-direction:column;gap:3px;flex:1 1 0;min-width:0;}
+.section#sec7 .g-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.section#sec7 .g-cells .cellwrap{gap:1px;}
+.section#sec7 .g-cells .cellwrap .ac{height:44px;font-size:19px;border-width:2px;border-radius:5px;}
+.section#sec7 .g-cells .cellwrap .ca{font-size:8px;}
+.section#sec7 .g-cells .cellwrap .ofs{font-size:10px;}
+.section#sec7 .g-cap{font-size:10px;line-height:1.25;}
+.section#sec7 .mem-foot{font-size:11px;line-height:1.35;margin-top:7px;}
+.section#sec7 .table-wrap table.tb tbody th,
+.section#sec7 .table-wrap table.tb tbody td{display:block;width:100%;}
+.section#sec7 .table-wrap table.tb tbody th{background:#eaf3fb;padding:6px 10px 2px;font-size:12px;}
+.section#sec7 .table-wrap table.tb tbody td{padding:2px 10px 8px;font-size:12.5px;}
+</style><div class="section-title">下标到偏移的映射</div><pre class="code"><span class="kw">int</span> a[<span class="num">2</span>][<span class="num">3</span>];
+a[i][j]　等价于　a[0][列数 * i + j]</pre><div class="mem">
+<div class="chain">
+<div class="grp">
+<div class="g-cells">
+<div class="cellwrap">
+<div class="ca">0x61FE20</div>
+<div class="ac">1</div>
+<div class="ofs">0</div>
+</div>
+<div class="cellwrap">
+<div class="ca">0x61FE24</div>
+<div class="ac">2</div>
+<div class="ofs">1</div>
+</div>
+<div class="cellwrap">
+<div class="ca">0x61FE28</div>
+<div class="ac">3</div>
+<div class="ofs">2</div>
+</div>
+</div>
+<div class="g-cap">第 0 行（偏移 0～2）</div>
+</div>
+<div class="grp">
+<div class="g-cells">
+<div class="cellwrap">
+<div class="ca">0x61FE2C</div>
+<div class="ac">4</div>
+<div class="ofs">3</div>
+</div>
+<div class="cellwrap">
+<div class="ca">0x61FE30</div>
+<div class="ac">5</div>
+<div class="ofs">4</div>
+</div>
+<div class="cellwrap">
+<div class="ca">0x61FE34</div>
+<div class="ac hit">6</div>
+<div class="ofs">5</div>
+</div>
+</div>
+<div class="g-cap">第 1 行（偏移 3～5）</div>
+</div>
+</div>
+<div class="mem-foot">a[1][2] 落在橙色格：偏移 3 + 2 = 5</div>
+</div><div class="table-wrap"><table class="tb">
 <tbody>
-<tr><th>要定位的元素</th><td><code class="inline">a[1][2]</code>，值 6。</td></tr>
+<tr><th>要定位的元素</th><td><code class="inline">a[1][2]</code>，值 6；代入上式：<code class="inline">a[0][3 * 1 + 2]</code>，即 <code class="inline">a[0][5]</code>。</td></tr>
 <tr><th>换算</th><td>先跳过第 0 行的 3 个元素，再在本行走到第 2 个，偏移为 5。</td></tr>
-<tr><th>地址</th><td>0x61FE20 + 5 × 4 = 0x61FE34，与表中第六格一致。</td></tr>
+<tr><th>地址</th><td>0x61FE20 + 5 × 4 = 0x61FE34，与上图橙色格一致。</td></tr>
 </tbody>
-</table></div><div class="box key tight">
+</table></div><div class="box key">
 <span class="label">结论</span>
         编译器按此公式定位元素，其中<strong>列数决定每行的步长</strong>；这也是函数形参必须写明第二维的原因。
-      </div></div><div class="section" id="sec7"><div class="section-title">初始化的三种方式</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">2</span>][<span class="num">3</span>] = {{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}, {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}};  <span class="cmt">/* 按行 */</span>
+      </div></div><div class="section" id="sec8"><div class="section-title">初始化的三种方式</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">2</span>][<span class="num">3</span>] = {{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}, {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}};  <span class="cmt">/* 按行 */</span>
 <span class="kw">int</span> b[<span class="num">2</span>][<span class="num">3</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>};       <span class="cmt">/* 按存放顺序 */</span>
 <span class="kw">int</span> c[<span class="num">2</span>][<span class="num">3</span>] = {{<span class="num">1</span>}, {<span class="num">4</span>, <span class="num">5</span>}};             <span class="cmt">/* 部分赋初值 */</span></pre><div class="table-wrap"><table class="tb" style="margin-top:8px;">
 <tbody>
@@ -552,14 +767,14 @@ code.inline{word-break:break-word;}
 </table></div><div class="box warn tight">
 <span class="label">补零的条件</span>
         只要给出了初始化列表，未写出的元素就自动补 0。若写成 <code class="inline">int d[2][3];</code> 而不给列表，局部变量的元素内容不确定。
-      </div></div><div class="section" id="sec8"><div class="section-title">行可省，列不可省</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[][<span class="num">3</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>};   <span class="cmt">/* 合法 */</span>
+      </div></div><div class="section" id="sec9"><div class="section-title">行可省，列不可省</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[][<span class="num">3</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>};   <span class="cmt">/* 合法 */</span>
 <span class="kw">int</span> b[<span class="num">2</span>][] = {{<span class="num">1</span>, <span class="num">2</span>}, {<span class="num">3</span>, <span class="num">4</span>}};   <span class="cmt">/* 错误 */</span></pre><div class="box key tight">
 <span class="label">原因</span>
         编译器必须知道<strong>第二维</strong>才能计算 <code class="inline">a[i][j]</code> 的偏移。第一维可以由初值个数推得：本例 6 个初值除以每行 3 个，得 2 行。
       </div><div class="box tip tight">
 <span class="label">与一维数组对照</span>
         一维数组 <code class="inline">int x[] = {1,2,3};</code> 省略的是唯一的一维，编译器直接数出长度；二维数组只能省行数，不能省列数。
-      </div></div><div class="section" id="sec9"><div class="section-title">用 sizeof 求行数和列数</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[][<span class="num">3</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>};
+      </div></div><div class="section" id="sec10"><div class="section-title">用 sizeof 求行数和列数</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[][<span class="num">3</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>};
 <span class="kw">int</span> rows = <span class="kw">sizeof</span>(a) / <span class="kw">sizeof</span>(a[<span class="num">0</span>]);      <span class="cmt">/* 2 */</span>
 <span class="kw">int</span> cols = <span class="kw">sizeof</span>(a[<span class="num">0</span>]) / <span class="kw">sizeof</span>(<span class="kw">int</span>);    <span class="cmt">/* 3 */</span></pre><div class="table-wrap"><table class="tb" style="margin-top:8px;">
 <thead><tr><th>表达式</th><th>结果</th><th>含义</th></tr></thead>
@@ -571,7 +786,7 @@ code.inline{word-break:break-word;}
 </table></div><div class="box warn tight">
 <span class="label">适用场合</span>
 <code class="inline">sizeof</code> 只在数组定义仍可见的范围内有效。数组作函数形参后，它退化为地址，<code class="inline">sizeof</code> 不再给出整表长度，因此行列数要另外传参。
-      </div></div><div class="section" id="sec10"><div class="section-title">二重循环遍历</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">2</span>][<span class="num">3</span>], i, j;
+      </div></div><div class="section" id="sec11"><div class="section-title">二重循环遍历</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">2</span>][<span class="num">3</span>], i, j;
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">2</span>; i++) {
     <span class="kw">for</span> (j = <span class="num">0</span>; j &lt; <span class="num">3</span>; j++)
         <span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;a[i][j]);
@@ -583,7 +798,7 @@ code.inline{word-break:break-word;}
 }</pre><div class="box key tight">
 <span class="label">循环的分工</span>
         外层变量 <code class="inline">i</code> 控制行，内层变量 <code class="inline">j</code> 控制列。固定一行后走完该行所有列，再进入下一行。输出时内层结束后打印一个换行，才能排成矩阵。
-      </div></div><div class="section" id="sec11"><div class="section-title">三种引用写法</div><pre class="code" style="margin-top:0;"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">2</span>; i++)
+      </div></div><div class="section" id="sec12"><div class="section-title">三种引用写法</div><pre class="code" style="margin-top:0;"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">2</span>; i++)
     <span class="kw">for</span> (j = <span class="num">0</span>; j &lt; <span class="num">3</span>; j++)
         <span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;a[i][j]);          <span class="cmt">/* 按行列位置 */</span>
 
@@ -598,7 +813,7 @@ code.inline{word-break:break-word;}
       </div><div class="box tip tight">
 <span class="label">选择依据</span>
         需要区分行列时用 <code class="inline">a[i][j]</code>，例如求每行的和；只按存放顺序处理全部元素时用一层循环，代码更短。若第二维改变，第二种的常数 3 必须同步修改。
-      </div></div><div class="section" id="sec12"><div class="section-title">成绩表：按行读入并累计总分</div><div>
+      </div></div><div class="section" id="sec13"><div class="section-title">成绩表：按行读入并累计总分</div><div>
 <pre class="code" style="margin-top:0;"><span class="kw">int</span> score[<span class="num">3</span>][<span class="num">5</span>], i, j;
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
     score[i][<span class="num">0</span>] = i + <span class="num">1</span>;      <span class="cmt">/* 学号 */</span>
@@ -636,7 +851,7 @@ code.inline{word-break:break-word;}
 <button class="demo-btn" data-act="next">下一步</button>
 <button class="demo-btn ghost" data-act="reset">重置</button>
 </div>
-</div></div><div class="section" id="sec13"><div class="section-title">成绩表：输入、计算、输出</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> score[<span class="num">30</span>][<span class="num">5</span>], i, j, m, n = <span class="num">3</span>;
+</div></div><div class="section" id="sec14"><div class="section-title">成绩表：输入、计算、输出</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> score[<span class="num">30</span>][<span class="num">5</span>], i, j, m, n = <span class="num">3</span>;
 <span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;m);
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; m; i++) {
     score[i][<span class="num">0</span>] = i + <span class="num">1</span>;  score[i][<span class="num">4</span>] = <span class="num">0</span>;
@@ -652,7 +867,7 @@ code.inline{word-break:break-word;}
 }</pre><div class="box tip tight">
 <span class="label">容量与实际个数分离</span>
         数组按 30 人声明，实际人数 <code class="inline">m</code> 由键盘输入，所有循环边界用 <code class="inline">m</code> 而非 30。这与一维数组的做法一致。
-      </div></div><div class="section" id="sec14"><div class="section-title">矩阵转置：只走上三角</div><div>
+      </div></div><div class="section" id="sec15"><div class="section-title">矩阵转置：只走上三角</div><div>
 <pre class="code" style="margin-top:0;"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; n; i++)
     <span class="kw">for</span> (j = <span class="num">0</span>; j &lt; i; j++) {
         t = a[i][j];
@@ -679,7 +894,7 @@ code.inline{word-break:break-word;}
 <button class="demo-btn" data-act="next">下一步</button>
 <button class="demo-btn ghost" data-act="reset">重置</button>
 </div>
-</div></div><div class="section" id="sec15"><div class="section-title">矩阵转置：完整程序</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">10</span>][<span class="num">10</span>], n, i, j, t;
+</div></div><div class="section" id="sec16"><div class="section-title">矩阵转置：完整程序</div><pre class="code" style="margin-top:0;"><span class="kw">int</span> a[<span class="num">10</span>][<span class="num">10</span>], n, i, j, t;
 <span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;n);
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; n; i++)
     <span class="kw">for</span> (j = <span class="num">0</span>; j &lt; n; j++) <span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;a[i][j]);
@@ -696,7 +911,7 @@ code.inline{word-break:break-word;}
 }</pre><div class="box tip tight">
 <span class="label">对齐输出</span>
 <code class="inline">%5d</code> 让每个元素占 5 列，不足时补空格，各列才能对齐，与一维数组用制表符是同一目的。
-      </div></div><div class="section" id="sec16"><div class="section-title">二维数组作函数形参：成绩表拆分</div><div>
+      </div></div><div class="section" id="sec17"><div class="section-title">二维数组作函数形参：成绩表拆分</div><div>
 <pre class="code" style="margin-top:0;"><span class="cmt">/* 函数原型：第二维必须写明 */</span>
 <span class="kw">void</span> readScore(<span class="kw">int</span> s[][<span class="num">5</span>], <span class="kw">int</span> m);
 <span class="kw">void</span> output(<span class="kw">int</span> s[][<span class="num">5</span>], <span class="kw">int</span> m);
@@ -725,7 +940,7 @@ code.inline{word-break:break-word;}
 </div><div class="box key tight" style="margin-top:10px;">
 <span class="label">形参与实参</span>
         第二维 <code class="inline">5</code> 不可省，编译器据此计算每行步长，且须与实参 <code class="inline">score[30][5]</code> 一致；第一维可省，行数由 <code class="inline">m</code> 传入。<code class="inline">s</code> 收到的是 <code class="inline">score</code> 的首地址，函数内对 <code class="inline">s[i][j]</code> 的改动会写回实参数组。<code class="inline">output</code> 的实现与第 14 页的输出循环相同，只需把 <code class="inline">score</code> 换成形参 <code class="inline">s</code>。
-      </div></div><div class="section" id="sec17"><div class="section-title">列数为什么不能省</div><pre class="code" style="margin-top:0;">地址(a[i][j]) = 首地址 + i × 列数 × sizeof(int) + j × sizeof(int)
+      </div></div><div class="section" id="sec18"><div class="section-title">列数为什么不能省</div><pre class="code" style="margin-top:0;">地址(a[i][j]) = 首地址 + i × 列数 × sizeof(int) + j × sizeof(int)
 实参：int m[4][4]　形参：int a[][3]　　<span class="cmt">/* 列数不一致 */</span></pre><div class="box red tight">
 <span class="label">实际后果</span>
         本机编译给出 <code class="inline">incompatible pointer type</code> 警告。函数仍按每行 3 个元素计算偏移，第 1 行才读入 4 个整数就被当作跨行，转置结果出现一个随机值。
@@ -735,7 +950,7 @@ code.inline{word-break:break-word;}
       </div><div class="box tip tight">
 <span class="label">可选路径</span>
         C99 起可用可变长数组作形参，写作 <code class="inline">void f(int n, int a[][n])</code>，要求 <code class="inline">n</code> 在数组参数之前声明。这一写法留待指针一章展开，本讲不采用。
-      </div></div><div class="section" id="sec18"><div class="section-title">选学：找出矩阵的鞍点</div><p>鞍点指某个元素既是所在行的最大值，又是所在列的最小值。矩阵可以没有鞍点。</p><pre class="code" style="margin-top:0;"><span class="kw">int</span> x[<span class="num">4</span>][<span class="num">3</span>] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>},{<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>},{<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>}};
+      </div></div><div class="section" id="sec19"><div class="section-title">选学：找出矩阵的鞍点</div><p>鞍点指某个元素既是所在行的最大值，又是所在列的最小值。矩阵可以没有鞍点。</p><pre class="code" style="margin-top:0;"><span class="kw">int</span> x[<span class="num">4</span>][<span class="num">3</span>] = {{<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>},{<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>},{<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>}};
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
     max = x[i][<span class="num">0</span>];
     row = i;
@@ -748,7 +963,7 @@ code.inline{word-break:break-word;}
 }</pre><div class="box tip tight">
 <span class="label">本例结果</span>
         鞍点为 <code class="inline">x[3][2] = 1</code>：第 3 行最大值是 1，第 2 列最小值也是 1。求行最大值与列最小值各用一层循环，外层仍是遍历行的循环。此页不作为考核要求。
-      </div></div><div class="section" id="sec19"><div class="section-title">随堂检测</div><div class="grid c3" style="min-height:330px;">
+      </div></div><div class="section" id="sec20"><div class="section-title">随堂检测</div><div class="grid c3" style="min-height:330px;">
 <div class="card">
 <h4><span class="ico">1</span>行列与个数</h4>
 <p><code class="inline">int a[3][4];</code> 有多少个元素？最大合法下标是什么？</p>
@@ -778,7 +993,7 @@ code.inline{word-break:break-word;}
 </details><details class="qa" id="qa-db3"><summary>第 3 题　形参的第二维</summary>
 
 <p>编译器计算 <code class="inline">a[i][j]</code> 的地址时必须知道列数，否则无法求出每行的步长。第二维不可省略，应写成 <code class="inline">void f(int a[][4])</code>，并保证实参数组的列数也是 4。</p>
-</details></div><div class="section" id="sec20"><div class="section-title">本讲小结</div><div class="table-wrap"><table class="tb">
+</details></div><div class="section" id="sec21"><div class="section-title">本讲小结</div><div class="table-wrap"><table class="tb">
 <thead><tr><th>要点</th><th>结论</th></tr></thead>
 <tbody>
 <tr><td>逻辑结构</td><td><code class="inline">a[i][j]</code>，先行后列，下标均从 0 起。</td></tr>

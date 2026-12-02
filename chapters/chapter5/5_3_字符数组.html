@@ -88,7 +88,7 @@
     padding:14px 30px 14px 24px;
     border-left:10px solid var(--orange);
     border-radius:0 12px 12px 0;
-    margin-bottom:18px;
+    margin-bottom:26px;
     box-shadow:0 6px 16px rgba(18,79,131,.18);
   }
   .s-title .act{
@@ -107,9 +107,9 @@
 
   .s-body{
     flex:1 1 auto;min-height:0;overflow:hidden;
-    font-size:32px;line-height:1.5;color:var(--ink);
+    font-size:32px;line-height:1.62;color:var(--ink);
   }
-  .s-body p{margin:8px 0;}
+  .s-body p{margin:11px 0;}
   .s-body p:first-child{margin-top:0;}
   .s-body ul,.s-body ol{padding-left:1.5em;margin:8px 0;}
   .s-body li{margin:4px 0;}
@@ -148,8 +148,8 @@
     border-left:7px solid var(--blue-600);
     background:var(--blue-100);
     border-radius:0 10px 10px 0;
-    padding:16px 28px;margin:10px 0;
-    font-size:32px;line-height:1.65;
+    padding:16px 28px;margin:14px 0;
+    font-size:32px;line-height:1.72;
   }
   .box .label{
     display:inline-block;font-weight:800;color:var(--blue-700);
@@ -194,6 +194,29 @@
     white-space:nowrap;
   }
   .card p code.inline{white-space:normal;}
+
+  /* 结束符的统一标记：全篇出现 '\0' 时用同一副面孔 */
+  code.inline.nul{
+    background:#fff1cc;color:#a35a00;font-weight:700;
+    box-shadow:inset 0 0 0 1px #eccb86;
+  }
+  .nulbar{
+    display:flex;align-items:center;gap:30px;
+    background:linear-gradient(100deg,#0d2b45 0%,#123f63 60%,#1a5580 100%);
+    border-radius:16px;padding:18px 32px 18px 30px;
+    box-shadow:0 10px 26px rgba(13,43,69,.24);
+  }
+  .nulbar .mark{
+    flex:0 0 auto;font-family:Consolas,"Courier New",monospace;
+    font-size:60px;font-weight:800;line-height:1;color:#ffb454;letter-spacing:2px;
+  }
+  .nulbar .mark small{
+    display:block;font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif;font-size:18px;font-weight:600;
+    letter-spacing:.12em;color:#9dc4de;margin-top:9px;text-align:center;
+  }
+  .nulbar .txt{font-size:29px;line-height:1.62;color:#d8eaf7;}
+  .nulbar .txt b{color:#fff;}
+  .nulbar .txt code.inline{background:rgba(255,255,255,.14);color:#ffd08a;font-weight:700;box-shadow:none;}
 
   .out{
     background:#0d2b45;color:#bfe4ff;
@@ -472,6 +495,7 @@
   .demo-btn.ghost{background:#e8f1f9;color:#124f83;border:3px solid #b9d3e8;box-shadow:none;}
   .demo-btn.ghost:hover{background:#d8e8f5;}
   .demo-note{margin-top:12px;font-size:30px;line-height:1.4;color:#41627c;min-height:84px;}
+  .demo-sub{margin-top:6px;font-size:23px;line-height:1.3;color:#7f9bb0;}
   .demo-ctl{display:flex;align-items:center;gap:12px;margin-top:8px;}
   .demo-prog{margin-left:auto;font-size:28px;color:#5a7a9a;font-family:Consolas,monospace;}
 
@@ -597,6 +621,12 @@
   <section class="slide" data-g="开场" data-t="本讲内容">
     <div class="s-title">本讲内容</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="本讲内容"] .steps-vertical{gap:16px;}
+        .slide[data-t="本讲内容"] .steps-vertical .step{padding:21px 28px;border:1px solid var(--line);border-radius:0 14px 14px 0;}
+        .slide[data-t="本讲内容"] .steps-vertical .step .d{margin-top:7px;line-height:1.45;}
+        .slide[data-t="本讲内容"] .box.tip{margin-top:26px;padding:14px 26px;line-height:1.6;}
+      </style>
       <div class="steps-vertical tight">
         <div class="step">
           <div class="step-head"><span class="n">1</span><span class="t">字符数组与结束符</span></div>
@@ -604,7 +634,7 @@
         </div>
         <div class="step">
           <div class="step-head"><span class="n">2</span><span class="t">输入与输出</span></div>
-          <div class="d"><code class="inline">%s</code> 遇到空白就停；<code class="inline">fgets</code> 可以读入空格，但要限制长度并去掉换行符。</div>
+          <div class="d"><code class="inline">%s</code> 遇到空白就停，<code class="inline">fgets</code> 可以读入空格但会留下换行符；输出用 <code class="inline">puts</code> 或 <code class="inline">printf("%s")</code>，两者对换行的处理不同。</div>
         </div>
         <div class="step">
           <div class="step-head"><span class="n">3</span><span class="t">字符串处理函数</span></div>
@@ -618,44 +648,66 @@
     </div>
   </section>
 
-  <section class="slide" data-g="1" data-t="引例：存一个名字">
-    <div class="s-title">引例：怎样存一个名字</div>
+    <section class="slide" data-g="1" data-t="引例：存一个单词">
+    <div class="s-title">引例：怎样存一个单词</div>
     <div class="s-body">
-      <p>需要保存姓名 <code class="inline">Hello</code> 并能整体输出。用五个 <code class="inline">char</code> 变量只能逐个字符处理，用字符数组可以整体输入输出。</p>
+      <p>需要保存单词 <code class="inline">Hello</code>，并能把它作为一个整体输出。用五个 <code class="inline">char</code> 变量只能逐个字符处理，用字符数组可以整体输入输出。</p>
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> c[<span class="num">5</span>] = {<span class="str">'H'</span>, <span class="str">'e'</span>, <span class="str">'l'</span>, <span class="str">'l'</span>, <span class="str">'o'</span>};   <span class="cmt">/* 只是五个字符 */</span>
-<span class="kw">char</span> a[<span class="num">10</span>] = <span class="str">"Hello"</span>;              <span class="cmt">/* 是一个字符串 */</span></pre>
+<span class="kw">char</span> a[<span class="num">10</span>] = <span class="str">"Hello"</span>;                       <span class="cmt">/* 是一个字符串 */</span></pre>
       <div class="box key tight">
         <span class="label">两种写法的差别</span>
-        第二种写法在 <code class="inline">o</code> 之后自动存入一个 <code class="inline">'\0'</code>。有了它，<code class="inline">printf("%s", a)</code> 才能确定输出到哪里为止。第一种没有结束符，只能按下标逐个字符输出。
+        第二种写法在 <code class="inline">o</code> 之后自动存入一个 <code class="inline">'\0'</code>。有了它，<code class="inline">printf("%s", a)</code> 才知道输出到哪里为止。第一种没有结束符，只能按下标逐个字符输出。
       </div>
       <div class="box warn tight">
         <span class="label">术语</span>
         <code class="inline">'\0'</code> 是 ASCII 码为 0 的字符，写作反斜杠加数字 0；它与字符 <code class="inline">'0'</code> 完全不同，后者的 ASCII 码是 48。
       </div>
+      <div class="nulbar" style="margin-top:26px;">
+        <div class="mark">'\0'<small>字符串的结束标记</small></div>
+        <div class="txt"><b>这是字符串里最要紧的一个字节。</b>字符数组的末尾有没有它，决定它能不能当字符串用；<code class="inline">%s</code>、<code class="inline">puts</code>、<code class="inline">strlen</code> 全靠它判断「到此为止」，后面的单元一律不再看。</div>
+      </div>
     </div>
   </section>
 
-  <section class="slide dense" data-g="1" data-t="字符数组与 ASCII">
+<section class="slide dense" data-g="1" data-t="字符数组与 ASCII">
     <div class="s-title">字符数组存放的是 ASCII 码</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="字符数组与 ASCII"] pre.code{font-size:32px;}
+        .slide[data-t="字符数组与 ASCII"] .ar{margin:26px 0 10px;}
+        .slide[data-t="字符数组与 ASCII"] .ar-row{grid-template-columns:repeat(10,112px)!important;gap:6px!important;justify-content:center!important;}
+        .slide[data-t="字符数组与 ASCII"] .ar-row .ac{height:106px;font-size:40px;}
+        .slide[data-t="字符数组与 ASCII"] .cellwrap .ca{font-size:18px;}
+        .slide[data-t="字符数组与 ASCII"] .cellwrap .cn{font-size:16px;letter-spacing:0;line-height:1.3;}
+        .slide[data-t="字符数组与 ASCII"] .cellwrap .cn .ascii{display:block;font-size:15px;color:#7f9bb0;}
+        .slide[data-t="字符数组与 ASCII"] .box{font-size:29px;line-height:1.74;margin:20px 0 0;padding:18px 26px;}
+      </style>
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> a[<span class="num">10</span>] = <span class="str">"Hello"</span>;</pre>
       <div class="ar ten">
         <div class="ar-row" style="grid-template-columns:repeat(10,1fr);gap:4px;justify-content:center;">
-          <div class="cellwrap"><div class="ca">0x61FC56</div><div class="ac">H</div><div class="cn">a[0] · 72</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC57</div><div class="ac">e</div><div class="cn">a[1] · 101</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC58</div><div class="ac">l</div><div class="cn">a[2] · 108</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC59</div><div class="ac">l</div><div class="cn">a[3] · 108</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5A</div><div class="ac">o</div><div class="cn">a[4] · 111</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5B</div><div class="ac">\0</div><div class="cn">a[5] · 0</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5C</div><div class="ac">\0</div><div class="cn">a[6] · 0</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5D</div><div class="ac">\0</div><div class="cn">a[7] · 0</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5E</div><div class="ac">\0</div><div class="cn">a[8] · 0</div></div>
-          <div class="cellwrap"><div class="ca">0x61FC5F</div><div class="ac">\0</div><div class="cn">a[9] · 0</div></div>
+          <div class="cellwrap"><div class="ca">0x61FC56</div><div class="ac">H</div><div class="cn">a[0]<span class="ascii">72</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC57</div><div class="ac">e</div><div class="cn">a[1]<span class="ascii">101</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC58</div><div class="ac">l</div><div class="cn">a[2]<span class="ascii">108</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC59</div><div class="ac">l</div><div class="cn">a[3]<span class="ascii">108</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5A</div><div class="ac">o</div><div class="cn">a[4]<span class="ascii">111</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5B</div><div class="ac">\0</div><div class="cn">a[5]<span class="ascii">0</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5C</div><div class="ac">\0</div><div class="cn">a[6]<span class="ascii">0</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5D</div><div class="ac">\0</div><div class="cn">a[7]<span class="ascii">0</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5E</div><div class="ac">\0</div><div class="cn">a[8]<span class="ascii">0</span></div></div>
+          <div class="cellwrap"><div class="ca">0x61FC5F</div><div class="ac">\0</div><div class="cn">a[9]<span class="ascii">0</span></div></div>
         </div>
       </div>
       <div class="box tip tight">
         <span class="label">地址以实际运行为准</span>
         每个 <code class="inline">char</code> 占 1 字节，相邻元素地址相差 1。多余单元被填成 0，这是初始化时由系统完成的，不需要逐一写出。
+      </div>
+      <div class="box key tight">
+        <span class="label">字符就是整数</span>
+        每个单元里存的是 0～255 的整数。同一个 <code class="inline">a[0]</code>，用 <code class="inline">%c</code> 输出得到 H，用 <code class="inline">%d</code> 输出得到 72。
+      </div>
+      <div class="box tip tight">
+        <span class="label">为什么用 0 做结束符</span>
+        ASCII 码 0 对应的字符键盘上打不出来，不会与正常字符混淆，所以选它作终止标记。
       </div>
     </div>
   </section>
@@ -663,16 +715,29 @@
   <section class="slide dense" data-g="1" data-t="结束符的填入过程">
     <div class="s-title">结束符是怎么填进去的</div>
     <div class="s-body">
-      <div class="two wide" style="align-items:start;">
-        <div>
+      <style>
+        .slide[data-t="结束符的填入过程"] .two{grid-template-columns:0.95fr 1.05fr;gap:30px;align-items:start;}
+        .slide[data-t="结束符的填入过程"] .lft{display:flex;flex-direction:column;}
+        .slide[data-t="结束符的填入过程"] .lft pre.code{font-size:32px;line-height:1.95;padding:26px 28px;}
+        .slide[data-t="结束符的填入过程"] .lft .box{font-size:31px;line-height:1.76;margin:30px 0 0;padding:22px 28px;}
+        .slide[data-t="结束符的填入过程"] .demo{margin-top:0;}
+        .slide[data-t="结束符的填入过程"] .ar{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;}
+        .slide[data-t="结束符的填入过程"] .ar-row{grid-template-columns:repeat(10,64px)!important;gap:6px!important;}
+        .slide[data-t="结束符的填入过程"] .ar-row .ac{height:84px;font-size:38px;}
+        .slide[data-t="结束符的填入过程"] .ar-row .ar-tag{font-size:22px;}
+        .slide[data-t="结束符的填入过程"] .demo-title{font-size:27px;}
+        .slide[data-t="结束符的填入过程"] .demo-note{min-height:200px;font-size:28px;line-height:1.62;}
+      </style>
+      <div class="two wide" style="align-items:stretch;">
+        <div class="lft">
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> a[<span class="num">10</span>] = <span class="str">"Hello"</span>;
 <span class="cmt">/* 五个有效字符 */</span>
 <span class="cmt">/* 第六个是 '\0' */</span>
 <span class="cmt">/* 其余补 '\0' */</span>
 <span class="kw">printf</span>(<span class="str">"%s\n"</span>, a);</pre>
-          <div class="box warn tight" style="margin-top:8px;">
+          <div class="box warn tight" style="margin-top:24px;">
             <span class="label">长度至少多 1 个单元</span>
-            有 5 个有效字符，数组长度至少为 6。若写成 <code class="inline">char a[5] = "Hello";</code>，编译器直接报错。
+            5 个有效字符，数组长度至少 6。写成 <code class="inline">char a[5] = "Hello";</code> 编译器直接报错。
           </div>
         </div>
         <div class="demo" data-demo="nul" data-hint="点击“下一步”，观察每个字符与结束符如何落入数组。" style="margin-top:0;">
@@ -688,7 +753,7 @@
               <div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div><div class="ar-tag">8</div><div class="ar-tag">9</div>
             </div>
           </div>
-          <div class="demo-note" style="min-height:70px;"></div>
+          <div class="demo-note" style="min-height:200px;"></div>
           <div class="demo-ctl">
             <button class="demo-btn" data-act="next">下一步</button>
             <button class="demo-btn ghost" data-act="reset">重置</button>
@@ -701,6 +766,14 @@
   <section class="slide" data-g="1" data-t="字符数组与字符串">
     <div class="s-title">字符数组一定是字符串吗</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="字符数组与字符串"] pre.code{font-size:34px;line-height:1.7;padding:20px 24px;}
+        .slide[data-t="字符数组与字符串"] table.tb{font-size:31px;margin-top:34px;}
+        .slide[data-t="字符数组与字符串"] table.tb td,
+        .slide[data-t="字符数组与字符串"] table.tb th{padding:24px 24px;}
+        .slide[data-t="字符数组与字符串"] table.tb code.inline{font-size:28px;}
+        .slide[data-t="字符数组与字符串"] .box{font-size:31px;line-height:1.8;margin-top:28px;padding:24px 30px;}
+      </style>
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> a[<span class="num">5</span>] = {<span class="str">'a'</span>, <span class="str">'b'</span>, <span class="str">'c'</span>, <span class="str">'d'</span>, <span class="str">'e'</span>};   <span class="cmt">/* 不是字符串 */</span>
 <span class="kw">char</span> b[<span class="num">6</span>] = {<span class="str">'a'</span>, <span class="str">'b'</span>, <span class="str">'c'</span>, <span class="str">'d'</span>, <span class="str">'e'</span>, <span class="str">'\0'</span>}; <span class="cmt">/* 是字符串 */</span>
 <span class="kw">char</span> c[] = <span class="str">"abcde"</span>;                    <span class="cmt">/* 是字符串，长度 6 */</span></pre>
@@ -712,7 +785,7 @@
       </table>
       <div class="box key tight">
         <span class="label">判定标准</span>
-        数组里是否存放了 <code class="inline">'\0'</code>，决定了它能否按字符串处理。这与数组本身的类型无关，只看实际内容。
+        数组里是否存放了 <code class="inline nul">'\0'</code>，决定了它能否按字符串处理。这与数组本身的类型无关，只看实际内容。
       </div>
     </div>
   </section>
@@ -720,18 +793,36 @@
   <section class="slide dense" data-g="1" data-t="初始化的等价写法">
     <div class="s-title">初始化的等价写法</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="初始化的等价写法"] pre.code{font-size:31px;line-height:1.58;}
+        .slide[data-t="初始化的等价写法"] .box{margin:14px 0 0;padding:11px 20px;}
+        .slide[data-t="初始化的等价写法"] .box ul{margin:1px 0 0;padding-left:1.2em;}
+        .slide[data-t="初始化的等价写法"] .box li{font-size:28px;line-height:1.5;margin:0 0 6px;}
+        .slide[data-t="初始化的等价写法"] .box li:last-child{margin-bottom:0;}
+        .slide[data-t="初始化的等价写法"] .box li code.inline{font-size:26px;}
+        .slide[data-t="初始化的等价写法"] .box.warn li::marker{color:#c0392b;font-weight:900;}
+        .slide[data-t="初始化的等价写法"] .box.tip{background:#f4f9fd;border-left:6px solid var(--blue-600);}
+        .slide[data-t="初始化的等价写法"] .box.tip li::marker{color:var(--blue-600);font-weight:900;}
+      </style>
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> a[<span class="num">6</span>] = {<span class="str">"abcde"</span>};   <span class="cmt">/* 带花括号 */</span>
 <span class="kw">char</span> a[<span class="num">6</span>] = <span class="str">"abcde"</span>;     <span class="cmt">/* 等价 */</span>
-<span class="kw">char</span> a[]    = <span class="str">"abcde"</span>;     <span class="cmt">/* 长度自动为 6 */</span>
-<span class="kw">char</span> a[<span class="num">6</span>] = {<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>,<span class="str">'d'</span>,<span class="str">'e'</span>}; <span class="cmt">/* 末位补 '\0' */</span>
-<span class="kw">char</span> a[] = {<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>,<span class="str">'d'</span>,<span class="str">'e'</span>,<span class="str">'\0'</span>}; <span class="cmt">/* 同样等价 */</span></pre>
+<span class="kw">char</span> a[]    = <span class="str">"abcde"</span>;     <span class="cmt">/* 长度 6 */</span>
+<span class="kw">char</span> a[<span class="num">6</span>] = {<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>,<span class="str">'d'</span>,<span class="str">'e'</span>}; <span class="cmt">/* 补 '\0' */</span>
+<span class="kw">char</span> a[] = {<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>,<span class="str">'d'</span>,<span class="str">'e'</span>,<span class="str">'\0'</span>};</pre>
       <div class="box warn tight">
         <span class="label">三种不等价的情况</span>
-        <code class="inline">char a[5] = "abcde";</code> 长度不足，编译报错；<code class="inline">char a[5] = {'a','b','c','d','e'};</code> 没有结束符；<code class="inline">char a[] = {'a','b','c','d','e'};</code> 长度为 5，同样不是字符串。
+        <ul>
+          <li><code class="inline">char a[5] = "abcde";</code> —— 5 格装不下 5 个字符再加结束符，<b>编译报错</b>。</li>
+          <li><code class="inline">char a[5] = {'a','b','c','d','e'};</code> —— 格子刚好占满，<b>没有结束符</b>，不是字符串。</li>
+          <li><code class="inline">char a[] = {'a','b','c','d','e'};</code> —— 长度只算出 5，<b>同样没有结束符</b>。</li>
+        </ul>
       </div>
       <div class="box tip tight">
         <span class="label">省略长度的后果</span>
-        用字符串常量初始化时，长度自动取字符数加 1；用字符列表初始化时，长度就是列表项数，不会凭空补出 <code class="inline">'\0'</code>。
+        <ul>
+          <li>用<b>字符串常量</b>初始化：长度取字符数加 1，末尾自动补 <code class="inline nul">'\0'</code>。</li>
+          <li>用<b>字符列表</b>初始化：长度就是列表项数，不会凭空补出 <code class="inline nul">'\0'</code>。</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -765,16 +856,38 @@
   <section class="slide dense" data-g="1" data-t="二维字符数组">
     <div class="s-title">多个字符串：二维字符数组</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> s[<span class="num">3</span>][<span class="num">13</span>] = {<span class="str">"How are you"</span>, <span class="str">"Good morning"</span>, <span class="str">"Good bye"</span>};</pre>
-      <table class="tb" style="margin-top:8px;">
-        <thead><tr><th style="width:120px;">写法</th><th style="width:160px;">地址</th><th>所指</th></tr></thead>
-        <tbody>
-          <tr><td><code class="inline">s</code></td><td>0x61FC20</td><td>整个二维字符数组的首地址。</td></tr>
-          <tr><td><code class="inline">s[0]</code></td><td>0x61FC20</td><td>第 0 行的首地址，也就是该行字符串「How are you」。</td></tr>
-          <tr><td><code class="inline">s[1]</code></td><td>0x61FC2D</td><td>第 1 行的字符串，起点相差 13 字节。</td></tr>
-          <tr><td><code class="inline">s[2]</code></td><td>0x61FC3A</td><td>第 2 行的字符串。</td></tr>
-        </tbody>
-      </table>
+      <style>
+        .slide[data-t="二维字符数组"] .cmem{display:flex;flex-direction:column;gap:15px;margin:22px 0 10px;}
+        .slide[data-t="二维字符数组"] .cmrow{display:flex;align-items:center;justify-content:center;gap:14px;}
+        .slide[data-t="二维字符数组"] .cmtag{width:108px;text-align:right;font-family:Consolas,"Courier New",monospace;font-size:29px;font-weight:800;color:#0d2b45;line-height:1;}
+        .slide[data-t="二维字符数组"] .cmaddr{width:120px;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:22px;color:#5f7d94;line-height:1.1;}
+        .slide[data-t="二维字符数组"] .cmcells{display:grid;grid-template-columns:repeat(13,64px);gap:5px;}
+        .slide[data-t="二维字符数组"] .cmcells .c{height:72px;display:flex;align-items:center;justify-content:center;border:2px solid #b9d3e8;border-radius:8px;background:#f4f9fd;font-family:Consolas,"Courier New",monospace;font-size:31px;font-weight:700;color:#124f83;}
+        .slide[data-t="二维字符数组"] .cmcells .c.nul{color:#a3b9c9;background:#f8fbfd;}
+        .slide[data-t="二维字符数组"] .cmcells .c.sp{color:#2e8b57;background:#eef8f1;border-color:#a9dfbf;}
+        .slide[data-t="二维字符数组"] .cnote{font-size:27px;color:#41627c;line-height:1.6;margin:12px 0 10px;text-align:center;}
+        .slide[data-t="二维字符数组"] .cnote b{color:#0d2b45;}
+        .slide[data-t="二维字符数组"] .box{font-size:28px;line-height:1.62;}
+      </style>
+<pre class="code" style="margin-top:0;"><span class="kw">char</span> str[<span class="num">3</span>][<span class="num">13</span>] = {<span class="str">"How are you"</span>, <span class="str">"Good morning"</span>, <span class="str">"Good bye"</span>};</pre>
+      <div class="cmem">
+        <div class="cmrow">
+          <div class="cmtag">str[0]</div>
+          <div class="cmaddr">0x61FC20</div>
+          <div class="cmcells"><div class="c">H</div><div class="c">o</div><div class="c">w</div><div class="c sp">SP</div><div class="c">a</div><div class="c">r</div><div class="c">e</div><div class="c sp">SP</div><div class="c">y</div><div class="c">o</div><div class="c">u</div><div class="c nul">\0</div><div class="c nul">\0</div></div>
+        </div>
+        <div class="cmrow">
+          <div class="cmtag">str[1]</div>
+          <div class="cmaddr">0x61FC2D</div>
+          <div class="cmcells"><div class="c">G</div><div class="c">o</div><div class="c">o</div><div class="c">d</div><div class="c sp">SP</div><div class="c">m</div><div class="c">o</div><div class="c">r</div><div class="c">n</div><div class="c">i</div><div class="c">n</div><div class="c">g</div><div class="c nul">\0</div></div>
+        </div>
+        <div class="cmrow">
+          <div class="cmtag">str[2]</div>
+          <div class="cmaddr">0x61FC3A</div>
+          <div class="cmcells"><div class="c">G</div><div class="c">o</div><div class="c">o</div><div class="c">d</div><div class="c sp">SP</div><div class="c">b</div><div class="c">y</div><div class="c">e</div><div class="c nul">\0</div><div class="c nul">\0</div><div class="c nul">\0</div><div class="c nul">\0</div><div class="c nul">\0</div></div>
+        </div>
+      </div>
+      <div class="cnote">绿格 SP 是空格，灰字是补上的 <code class="inline">'\0'</code>；三行各占 13 字节，<code class="inline">str[0]</code>～<code class="inline">str[2]</code> 就是三个字符串的存放位置。<br><b><code class="inline">str</code> 与 <code class="inline">str[0]</code> 的地址数值相同</b>——<code class="inline">str</code> 是整个二维数组的首地址，<code class="inline">str[0]</code> 是第 0 行的首地址。<br>最长的一行「Good morning」是 12 个字符，加结束符正好 13 格，第二维就按它定。</div>
       <div class="box key tight">
         <span class="label">第二维的含义</span>
         13 是<strong>每行最多能放的字节数</strong>，要取最长字符串的长度加 1。第一维的行数可以省略，由初值个数推断；第二维不能省略，理由与整型二维数组相同。
@@ -786,11 +899,12 @@
     <div class="s-title">三种读入方式</div>
     <div class="s-body">
       <table class="tb">
-        <thead><tr><th style="width:230px;">方式</th><th style="width:330px;">结束条件</th><th>能否读入空格</th></tr></thead>
+        <thead><tr><th style="width:265px;">方式</th><th style="width:445px;">结束条件</th><th>能否读入空格</th></tr></thead>
         <tbody>
           <tr><td><code class="inline">scanf("%c")</code></td><td>读满指定次数</td><td>能，空格也是一个字符。</td></tr>
           <tr><td><code class="inline">scanf("%s")</code></td><td>遇到空格、Tab、回车</td><td>不能，空白即终止。</td></tr>
           <tr><td><code class="inline">fgets(a, n, stdin)</code></td><td>读到换行或满 n−1 个</td><td>能，但换行符会留在串里。</td></tr>
+          <tr><td><code class="inline">gets(a)</code><span style="font-size:24px;color:#c0392b;">（已移除）</span></td><td>读到回车为止</td><td>能，换行符被丢弃；不检查长度。</td></tr>
         </tbody>
       </table>
       <div class="box warn tight">
@@ -804,22 +918,43 @@
     </div>
   </section>
 
-  <section class="slide" data-g="2" data-t="逐字符输入">
-    <div class="s-title">逐字符输入：必须读满</div>
+  <section class="slide dense" data-g="2" data-t="逐字符输入">
+    <div class="s-title">逐字符输入：两种写法</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> name[<span class="num">15</span>];  <span class="kw">int</span> i;
+      <style>
+        .slide[data-t="逐字符输入"] .two{gap:30px;align-items:stretch;}
+        .slide[data-t="逐字符输入"] .pane{display:flex;flex-direction:column;background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:18px 22px 16px;}
+        .slide[data-t="逐字符输入"] .pane-h{font-size:30px;font-weight:700;color:var(--blue-700);line-height:1.25;margin-bottom:12px;}
+        .slide[data-t="逐字符输入"] .pane pre.code{font-size:32px;margin:0;padding:12px 18px;line-height:1.6;}
+        .slide[data-t="逐字符输入"] .pane ul{margin:16px 0 0;padding-left:1.15em;}
+        .slide[data-t="逐字符输入"] .pane li{font-size:29px;line-height:1.68;color:#2b3f52;margin:12px 0;}
+        .slide[data-t="逐字符输入"] .pane li code.inline{font-size:29px;}
+        .slide[data-t="逐字符输入"] .pane li::marker{color:var(--orange);}
+      </style>
+      <div class="two wide" style="grid-template-columns:1fr 1fr;">
+        <div class="pane">
+          <div class="pane-h">写法一：固定次数，读满为止</div>
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];  <span class="kw">int</span> i;
 <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">15</span>; i++)
-    <span class="kw">scanf</span>(<span class="str">"%c"</span>, &amp;name[i]);</pre>
-      <div class="box warn tight">
-        <span class="label">循环不会因为回车停下</span>
-        <code class="inline">%c</code> 把空格和回车都当作普通字符。用户必须输入满 15 个字符循环才结束，而且数组中<strong>没有</strong> <code class="inline">'\0'</code>，不能按字符串整体输出。
-      </div>
-<pre class="code" style="margin-top:8px;"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">14</span>; i++)
-    name[i] = <span class="kw">getchar</span>();
-name[i] = <span class="str">'\0'</span>;   <span class="cmt">/* 手工补上结束符 */</span></pre>
-      <div class="box tip tight">
-        <span class="label">补结束符</span>
-        只读 14 个字符，第 15 个单元留给 <code class="inline">'\0'</code>。这样数组才成为字符串，才能交给 <code class="inline">puts</code> 或 <code class="inline">strlen</code> 处理。
+    <span class="kw">scanf</span>(<span class="str">"%c"</span>, &amp;s[i]);</pre>
+          <ul>
+            <li><code class="inline">%c</code> 把空格、回车都当作普通字符。</li>
+            <li>用户要凑满 15 个字符，循环才结束。</li>
+            <li>数组中没有 <code class="inline">'\0'</code>，不能按字符串整体输出。</li>
+          </ul>
+        </div>
+        <div class="pane">
+          <div class="pane-h">写法二：只读 14 个，手工补结束符</div>
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];  <span class="kw">int</span> i;
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">14</span>; i++)
+    s[i] = <span class="kw">getchar</span>();
+s[i] = <span class="str">'\0'</span>;   <span class="cmt">/* 手工补上 */</span></pre>
+          <ul>
+            <li>只读 14 个字符，第 15 个单元留给 <code class="inline">'\0'</code>。</li>
+            <li>循环结束后，下标 <code class="inline">i</code> 正好是 14，补结束符写在这一格。</li>
+            <li>补上以后才能交给 <code class="inline">puts</code>、<code class="inline">strlen</code> 处理。</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -827,31 +962,44 @@ name[i] = <span class="str">'\0'</span>;   <span class="cmt">/* 手工补上结�
   <section class="slide dense" data-g="2" data-t="读到回车为止">
     <div class="s-title">读到回车为止：while 写法</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="读到回车为止"] .two.wide{gap:32px;align-items:stretch;}
+                .slide[data-t="读到回车为止"] pre.code{font-size:32px;line-height:2.08;padding:26px 24px;}
+        .slide[data-t="读到回车为止"] pre.code .hl{display:block;background:rgba(255,180,84,.22);box-shadow:inset 4px 0 0 var(--orange);margin:0;padding:2px 10px;}
+        .slide[data-t="读到回车为止"] .box{font-size:31px;line-height:1.72;margin-top:18px !important;padding:16px 24px;}
+        .slide[data-t="读到回车为止"] .demo{height:100%;display:flex;flex-direction:column;}
+        .slide[data-t="读到回车为止"] .ar{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;margin-top:6px;}
+        .slide[data-t="读到回车为止"] .ar-row{grid-template-columns:repeat(8,74px) !important;gap:5px !important;}
+        .slide[data-t="读到回车为止"] .ar-row .ac{height:70px;font-size:34px;}
+        .slide[data-t="读到回车为止"] .ar-row .ar-tag{font-size:23px;}
+        .slide[data-t="读到回车为止"] .demo-note{font-size:27px;line-height:1.58;}
+        .slide[data-t="读到回车为止"] .demo-ctl{margin-top:14px;}
+      </style>
       <div class="two wide" style="align-items:start;">
         <div>
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> name[<span class="num">15</span>];  <span class="kw">int</span> i = <span class="num">0</span>;
-<span class="kw">while</span> ((name[i] = <span class="kw">getchar</span>()) != <span class="str">'\n'</span>)
+<pre class="code" style="margin-top:0;"><span class="kw">char</span> s[<span class="num">15</span>];  <span class="kw">int</span> i = <span class="num">0</span>;
+<span class="kw">while</span> ((s[i] = <span class="kw">getchar</span>()) != <span class="str">'\n'</span>)
     i++;
-name[i] = <span class="str">'\0'</span>;
-<span class="kw">puts</span>(name);</pre>
+<span class="hl">s[i] = <span class="str">'\0'</span>;</span></pre>
           <div class="box warn tight" style="margin-top:8px;">
             <span class="label">边界</span>
-            最多只能输入 14 个字符。第 15 个单元要留给 <code class="inline">'\0'</code>；若输入更长，循环会越过数组末尾。
+            最多只能输入 14 个字符，第 15 个单元要留给 <code class="inline">'\0'</code>。代码本身并不限制输入个数：循环只看有没有读到回车，输入超过 14 个字符时下标继续增大，会越过数组末尾。
           </div>
         </div>
-        <div class="demo" data-demo="getchar" data-hint="点击“下一步”，观察字符如何存入、回车如何处理。" style="margin-top:0;">
+        <div class="demo" data-demo="getchar" data-hint="点击“下一步”，观察字符如何存入、回车如何处理；未赋值的单元保持随机值。" style="margin-top:0;">
           <div class="demo-head">
             <div class="demo-title">读入 Tom 后补结束符</div>
             <div class="demo-prog"></div>
           </div>
           <div class="ar">
-            <div class="ar-row" style="grid-template-columns:repeat(8,54px);gap:4px;justify-content:center;">
+            <div class="ar-row" style="grid-template-columns:repeat(8,62px);gap:5px;justify-content:center;">
               <div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div>
             </div>
-            <div class="ar-row" style="grid-template-columns:repeat(8,54px);gap:4px;justify-content:center;margin-top:4px;">
+            <div class="ar-row" style="grid-template-columns:repeat(8,62px);gap:5px;justify-content:center;margin-top:5px;">
               <div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div>
             </div>
           </div>
+          <div class="demo-sub">圆点格子未赋值，内容是随机值</div>
           <div class="demo-note" style="min-height:70px;"></div>
           <div class="demo-ctl">
             <button class="demo-btn" data-act="next">下一步</button>
@@ -863,82 +1011,196 @@ name[i] = <span class="str">'\0'</span>;
   </section>
 
   <section class="slide" data-g="2" data-t="用百分号 s 读入">
-    <div class="s-title">用 %s 读入整个字符串</div>
+    <div class="s-title"><span class="tk">%s</span> 要的是地址：<span class="tk">s</span>、<span class="tk">&amp;s</span>、<span class="tk">&amp;s[0]</span></div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> name[<span class="num">15</span>];
-<span class="kw">scanf</span>(<span class="str">"%s"</span>, name);      <span class="cmt">/* 变量名前不加 &amp; */</span>
-<span class="kw">printf</span>(<span class="str">"%s\n"</span>, name);    <span class="cmt">/* 输出时不加 \0 */</span>
-
-<span class="kw">char</span> city[<span class="num">10</span>][<span class="num">20</span>];
-<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">10</span>; i++)
-    <span class="kw">scanf</span>(<span class="str">"%s"</span>, city[i]);   <span class="cmt">/* 第 i 行的首地址 */</span></pre>
-      <div class="box key tight">
-        <span class="label">为什么不用取地址符</span>
-        数组名本身代表首地址，<code class="inline">scanf</code> 需要的是地址，因此写 <code class="inline">name</code> 和 <code class="inline">city[i]</code> 即可。写成 <code class="inline">&amp;name</code> 类型不符，多数编译器给出警告。
-      </div>
-      <div class="box warn tight">
-        <span class="label">读入时自动补结束符</span>
-        <code class="inline">%s</code> 在读入结束后自动写入 <code class="inline">'\0'</code>，这与逐字符读入不同。但它不会把换行符留在字符串里。
-      </div>
-    </div>
-  </section>
-
-  <section class="slide" data-g="2" data-t="百分号 s 的两条限制">
-    <div class="s-title">%s 的两条限制</div>
-    <div class="s-body">
-      <div class="box red tight">
-        <span class="label">限制一：长度不受控</span>
-        <code class="inline">%s</code> 不检查数组容量：一直读到空白符，把字符全部写入，再补 <code class="inline">'\0'</code>。有 <code class="inline">n</code> 个单元时输入超过 <code class="inline">n−1</code> 个字符就越界，编译器不报错。写明宽度才有限制：<code class="inline">%14s</code> 最多读入 14 个<strong>有效字符</strong>。
-      </div>
-      <div class="box key tight">
-        <span class="label">宽度里含 \0 吗</span>
-        不含。宽度只数读入的字符，<code class="inline">'\0'</code> 由系统额外写入，还要占一格。因此 15 个单元必须写 <code class="inline">%14s</code>；写 <code class="inline">%15s</code> 需 16 格，最后一格越界。
-      </div>
-      <div class="box red tight">
-        <span class="label">限制二：空白</span>
-        空格、Tab、回车都被当作字符串终止。输入 <code class="inline">Good morning</code> 时，<code class="inline">%s</code> 只读到 <code class="inline">Good</code>，<code class="inline">morning</code> 会留给下一次读入。
-      </div>
-      <table class="tb" style="margin-top:4px;">
-        <thead><tr><th style="width:250px;">方式（数组 15 格）</th><th>最多写入</th><th>换行符</th></tr></thead>
-        <tbody>
-          <tr><td><code class="inline">scanf("%14s", a)</code></td><td>14 个字符 + <code class="inline">'\0'</code></td><td>留在输入流</td></tr>
-          <tr><td><code class="inline">fgets(a, 15, stdin)</code></td><td>14 个字符 + <code class="inline">'\0'</code></td><td>存进字符串</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-<section class="slide dense" data-g="2" data-t="fgets 读入">
-    <div class="s-title">用 fgets 读入一整行</div>
-    <div class="s-body">
-      <div class="two wide" style="align-items:start;">
-        <div>
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> a[<span class="num">12</span>];
-<span class="kw">fgets</span>(a, <span class="num">12</span>, <span class="kw">stdin</span>);
-<span class="kw">printf</span>(<span class="str">"%s"</span>, a);</pre>
-          <div class="box warn tight" style="margin-top:8px;">
-            <span class="label">两个要点</span>
-            第二个参数 12 是<strong>最多写入的字节数</strong>，实际最多存 11 个字符加一个 <code class="inline">'\0'</code>。若读入中遇到换行，换行符<strong>会保留</strong>在字符串里，不会被替换成结束符。
+      <style>
+        .slide[data-t="用百分号 s 读入"] .s-title .tk{font-family:Consolas,"Courier New",monospace;font-size:.82em;font-weight:700;color:#bfe4ff;letter-spacing:0;}
+        .slide[data-t="用百分号 s 读入"] .two{grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;}
+        .slide[data-t="用百分号 s 读入"] .pane{display:flex;flex-direction:column;background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:13px 16px 14px;}
+        .slide[data-t="用百分号 s 读入"] .pane-h{display:flex;align-items:baseline;gap:10px;font-size:27px;font-weight:800;color:var(--blue-700);line-height:1.2;margin-bottom:9px;}
+        .slide[data-t="用百分号 s 读入"] .pane-h em{font-style:normal;font-family:Consolas,"Courier New",monospace;font-size:22px;font-weight:700;color:#7f9bb0;}
+        .slide[data-t="用百分号 s 读入"] .pane pre.code{font-size:25px;margin:0;padding:13px 14px;line-height:1.66;}
+        .slide[data-t="用百分号 s 读入"] .qline{font-size:20px;line-height:1.4;color:#5f7d94;margin:9px 0 6px;}
+        .slide[data-t="用百分号 s 读入"] .qline code{font-family:Consolas,"Courier New",monospace;font-size:20px;color:#124f83;}
+        .slide[data-t="用百分号 s 读入"] table.ev{width:100%;border-collapse:collapse;font-size:20px;background:#fff;border:1px solid #cfdeea;border-radius:8px;}
+        .slide[data-t="用百分号 s 读入"] table.ev th{background:#0d2b45;color:#d8e8f5;font-weight:700;font-size:19px;padding:5px 9px;line-height:1.2;text-align:left;}
+        .slide[data-t="用百分号 s 读入"] table.ev td{padding:6px 9px;line-height:1.3;border-top:1px solid #e4edf4;color:#22465e;white-space:nowrap;}
+        .slide[data-t="用百分号 s 读入"] table.ev td code{font-family:Consolas,"Courier New",monospace;font-size:19px;color:#c0392b;}
+        .slide[data-t="用百分号 s 读入"] table.ev td.addr{font-family:Consolas,"Courier New",monospace;font-size:18px;color:#124f83;}
+        .slide[data-t="用百分号 s 读入"] table.ev td.type{font-family:Consolas,"Courier New",monospace;font-size:18px;color:#2e6b4f;}
+        .slide[data-t="用百分号 s 读入"] table.ev td.same{color:#a3b9c9;font-size:18px;}
+        .slide[data-t="用百分号 s 读入"] .pane .box{margin:12px 0 0;font-size:24px;line-height:1.58;padding:11px 15px;flex:1 1 auto;}
+        .slide[data-t="用百分号 s 读入"] .pane .box li{margin:0 0 7px;}
+        .slide[data-t="用百分号 s 读入"] .pane .box ul{margin:0;padding-left:1.1em;}
+        .slide[data-t="用百分号 s 读入"] .pane .box li:last-child{margin-bottom:0;}
+        .slide[data-t="用百分号 s 读入"] .pane .box code.inline{font-size:22px;}
+        .slide[data-t="用百分号 s 读入"] .foot{margin-top:13px;font-size:23px;line-height:1.56;padding:11px 22px;}
+        .slide[data-t="用百分号 s 读入"] .foot code.inline{font-size:22px;}
+        .slide[data-t="用百分号 s 读入"] .foot .label{display:inline;margin:0 12px 0 0;font-size:21px;}
+      </style>
+      <div class="two">
+        <div class="pane">
+          <div class="pane-h">一维数组 <em>char s[15]</em></div>
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%s"</span>, s);        <span class="cmt">/* 正确 */</span>
+<span class="kw">scanf</span>(<span class="str">"%s"</span>, &amp;s);       <span class="cmt">/* 也能读，类型错 */</span></pre>
+          <div class="qline"><code>printf("%p", …)</code> 打出来是同一个数（示意值）：</div>
+          <table class="ev">
+            <thead><tr><th>写法</th><th>地址</th><th>类型</th><th>+1 前进</th></tr></thead>
+            <tbody>
+              <tr><td><code>s</code></td><td class="addr">0x0061fe0c</td><td class="type">char *</td><td>1 字节</td></tr>
+              <tr><td><code>&amp;s</code></td><td class="addr">0x0061fe0c</td><td class="type">char (*)[15]</td><td>15 字节</td></tr>
+              <tr><td><code>&amp;s[0]</code></td><td class="addr">0x0061fe0c</td><td class="type">char *</td><td>1 字节</td></tr>
+            </tbody>
+          </table>
+          <div class="box key tight">
+            <ul>
+              <li><b>地址只有一个：</b>三种写法指向同一字节，数值必然相同。</li>
+              <li><b>类型决定跨度：</b><code class="inline">&amp;s + 1</code> 一次跨过整个数组。</li>
+            </ul>
           </div>
         </div>
-        <div class="demo" data-demo="fgets" data-hint="点击“下一步”，先看短行如何留下换行符。" style="margin-top:0;">
-          <div class="demo-head">
-            <div class="demo-title">fgets(a,12)：换行与截断</div>
-            <div class="demo-prog"></div>
+        <div class="pane">
+          <div class="pane-h">二维数组 <em>char str[10][20]</em></div>
+<pre class="code"><span class="kw">char</span> str[<span class="num">10</span>][<span class="num">20</span>];
+<span class="kw">scanf</span>(<span class="str">"%s"</span>, str[i]);   <span class="cmt">/* 正确 */</span>
+<span class="kw">scanf</span>(<span class="str">"%s"</span>, &amp;str[i]);  <span class="cmt">/* 也能读，类型错 */</span></pre>
+          <div class="qline">第 <code>i</code> 行的三个写法也指向同一字节：</div>
+          <table class="ev">
+            <thead><tr><th>写法</th><th>地址</th><th>类型</th><th>+1 前进</th></tr></thead>
+            <tbody>
+              <tr><td><code>str[i]</code></td><td class="addr">0x0061fe40</td><td class="type">char *</td><td>1 字节</td></tr>
+              <tr><td><code>&amp;str[i]</code></td><td class="addr">0x0061fe40</td><td class="type">char (*)[20]</td><td>20 字节</td></tr>
+              <tr><td><code>&amp;str[i][0]</code></td><td class="addr">0x0061fe40</td><td class="type">char *</td><td>1 字节</td></tr>
+            </tbody>
+          </table>
+          <div class="box key tight">
+            <ul>
+              <li><b><code class="inline">str[i]</code> 是第 <code class="inline">i</code> 行的数组名</b>，等价 <code class="inline">&amp;str[i][0]</code>。</li>
+              <li><b><code class="inline">&amp;str[i]</code> 是整行 20 格的地址</b>，<code class="inline">+ 1</code> 直接跳到下一行。</li>
+            </ul>
           </div>
-          <div class="ar">
-            <div class="ar-row" style="grid-template-columns:repeat(12,42px);gap:3px;justify-content:center;">
-              <div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div>
+        </div>
+      </div>
+      <div class="box warn tight foot">
+        <span class="label">能跑，不等于对</span>
+        <code class="inline">scanf</code> 是变参函数，<code class="inline">%s</code> 只取地址、不核对类型，<code class="inline">&amp;s</code> 因此也读得进去。但 <code class="inline">-Wall</code> 报 <code class="inline">expects char *</code>，传给 <code class="inline">void f(char *p)</code> 报 <code class="inline">incompatible pointer type</code>，<code class="inline">&amp;s + 1</code> 跳过整个数组——标准上属未定义行为。<b>读入写 <code class="inline">s</code>，二维写 <code class="inline">str[i]</code>。</b>
+      </div>
+    </div>
+  </section>
+
+
+    <section class="slide" data-g="2" data-t="百分号 s 的两条限制">
+    <div class="s-title">%s 的两条限制</div>
+    <div class="s-body">
+      <style>
+        .slide[data-t="百分号 s 的两条限制"] .two{gap:26px;align-items:stretch;}
+        .slide[data-t="百分号 s 的两条限制"] .pane{display:flex;flex-direction:column;}
+        .slide[data-t="百分号 s 的两条限制"] .s-body{display:flex;flex-direction:column;justify-content:flex-start;padding-top:2px;}
+        .slide[data-t="百分号 s 的两条限制"] .two{margin-top:0;}
+        .slide[data-t="百分号 s 的两条限制"] .pane-h{font-size:30px;font-weight:800;color:#c0392b;line-height:1.2;margin-bottom:10px;}
+        .slide[data-t="百分号 s 的两条限制"] .pane pre.code{font-size:30px;margin:0;padding:12px 16px;line-height:1.5;}
+        .slide[data-t="百分号 s 的两条限制"] .pane .box{margin:14px 0 0;font-size:29px;line-height:1.6;padding:15px 20px 15px 14px;flex:1 1 auto;}
+        .slide[data-t="百分号 s 的两条限制"] .pane .box ul{margin:0;padding-left:1.15em;}
+        .slide[data-t="百分号 s 的两条限制"] .pane .box li{margin:0 0 8px;}
+        .slide[data-t="百分号 s 的两条限制"] .pane .box li:last-child{margin-bottom:0;}
+        .slide[data-t="百分号 s 的两条限制"] .pane .box li::marker{color:#c0392b;font-weight:900;}
+      </style>
+      <div class="two">
+        <div class="pane">
+          <div class="pane-h">限制一：长度不受控</div>
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%s"</span>,   s);   <span class="cmt">/* 不检查容量 */</span>
+<span class="kw">scanf</span>(<span class="str">"%15s"</span>, s);   <span class="cmt">/* 越界：16 格 */</span>
+<span class="kw">scanf</span>(<span class="str">"%14s"</span>, s);   <span class="cmt">/* 正确：15 格 */</span></pre>
+          <div class="box red tight">
+            <ul>
+              <li><b>宽度指有效字符数，不含 <code class="inline">'\0'</code>。</b><code class="inline">%14s</code> 最多读 14 个字符。</li>
+              <li><b>数组要多留一格给结束符。</b><code class="inline">char s[15]</code> 的 15 格 = 14 个字符 + 1 个 <code class="inline">'\0'</code>；写成 <code class="inline">%15s</code> 就要 16 格，最后一个 <code class="inline">'\0'</code> 只能写到数组外面。</li>
+              <li><b>越界不会报错。</b>编译器不检查容量，写出去照样运行，错误被藏起来。所以宽度永远写容量减 1。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-h">限制二：遇空白即停</div>
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%s"</span>, s);   <span class="cmt">/* 输入 Good morning */</span>
+<span class="kw">puts</span>(s);          <span class="cmt">/* 只输出 Good */</span></pre>
+          <div class="box red tight">
+            <ul>
+              <li><b>空格、Tab、回车都算结束。</b>输入 <code class="inline">Good morning</code>，<code class="inline">%s</code> 只读到 <code class="inline">Good</code>。</li>
+              <li><b><code class="inline">morning</code> 留在输入流里。</b>它会被下一次读入取走，后面的数据就全都错位。</li>
+              <li><b>要读带空格的整行，改用 <code class="inline">fgets</code>。</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide dense" data-g="2" data-t="fgets 读入">
+    <div class="s-title">用 fgets 读入一整行</div>
+    <div class="s-body">
+      <style>
+        .slide[data-t="fgets 读入"] .two{gap:26px;align-items:start;}
+        .slide[data-t="fgets 读入"] .lft pre.code{font-size:27px;margin:0;padding:14px 18px;line-height:1.62;}
+        .slide[data-t="fgets 读入"] .lft .box{margin:12px 0 0;font-size:26px;line-height:1.55;padding:12px 20px;}
+        .slide[data-t="fgets 读入"] .ar-row .ac{font-size:26px;letter-spacing:-.5px;}
+        .slide[data-t="fgets 读入"] .demo-title{font-size:25px;}
+        .slide[data-t="fgets 读入"] .demo-note{min-height:48px;font-size:25px;line-height:1.5;}
+        .slide[data-t="fgets 读入"] .rgt table.tb{margin:14px 0 0;font-size:22px;width:100%;table-layout:fixed;}
+        .slide[data-t="fgets 读入"] .rgt table.tb td,.slide[data-t="fgets 读入"] .rgt table.tb thead th{padding:5px 10px;}
+        .slide[data-t="fgets 读入"] .concl{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px;}
+        .slide[data-t="fgets 读入"] .concl .c{background:#0d2b45;border-left:6px solid var(--orange);border-radius:0 10px 10px 0;padding:9px 16px;display:flex;align-items:baseline;gap:12px;}
+        .slide[data-t="fgets 读入"] .concl .c code{font-family:Consolas,"Courier New",monospace;font-size:25px;color:#ffc17a;line-height:1.25;white-space:nowrap;}
+        .slide[data-t="fgets 读入"] .concl .c span{font-size:22px;color:#cfe3f2;line-height:1.2;margin-left:auto;white-space:nowrap;}
+      </style>
+      <div class="two wide" style="grid-template-columns:0.95fr 1.05fr;gap:26px;align-items:start;">
+        <div class="lft">
+<pre class="code"><span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">fgets</span>(s, <span class="num">15</span>, <span class="kw">stdin</span>);   <span class="cmt">/* 最多 14 个 */</span>
+<span class="kw">printf</span>(<span class="str">"%s"</span>, s);</pre>
+          <div class="box key tight">
+            <span class="label">n 含结束符</span>
+            同样是 15 格的数组：<code class="inline">%s</code> 的宽度写 <code class="inline">14</code>，只数有效字符；<code class="inline">fgets</code> 的第二个参数写 <code class="inline">15</code>，把 <code class="inline">'\0'</code> 算在内。
+          </div>
+          <div class="box tip tight">
+            <span class="label">stdin 是什么</span>
+            <code class="inline">stdin</code> 是标准输入流，通常就是键盘；第三个参数写它，表示从键盘读。
+          </div>
+          <div class="concl">
+            <div class="c"><code>scanf("%14s", s);</code><span>%s：宽度 = 容量 − 1</span></div>
+            <div class="c"><code>fgets(s, 15, stdin);</code><span>fgets：第二参数 = 容量</span></div>
+          </div>
+        </div>
+        <div class="rgt">
+          <div class="demo" data-demo="fgets" data-hint="点击“下一步”，依次看短于、正好、长于三种长度。" style="margin-top:0;">
+            <div class="demo-head">
+              <div class="demo-title">fgets(s,15)：三种长度</div>
+              <div class="demo-prog"></div>
             </div>
-            <div class="ar-row" style="grid-template-columns:repeat(12,42px);gap:3px;justify-content:center;margin-top:4px;">
-              <div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div><div class="ar-tag">8</div><div class="ar-tag">9</div><div class="ar-tag">10</div><div class="ar-tag">11</div>
+            <div class="ar">
+              <div class="ar-row" style="grid-template-columns:repeat(15,42px);gap:3px;justify-content:center;">
+                <div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div>
+              </div>
+              <div class="ar-row" style="grid-template-columns:repeat(15,42px);gap:3px;justify-content:center;margin-top:4px;">
+                <div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div><div class="ar-tag">8</div><div class="ar-tag">9</div><div class="ar-tag">10</div><div class="ar-tag">11</div><div class="ar-tag">12</div><div class="ar-tag">13</div><div class="ar-tag">14</div>
+              </div>
+            </div>
+            <div class="demo-note" style="min-height:46px;"></div>
+            <div class="demo-ctl">
+              <button class="demo-btn" data-act="next">下一步</button>
+              <button class="demo-btn ghost" data-act="reset">重置</button>
             </div>
           </div>
-          <div class="demo-note" style="min-height:70px;"></div>
-          <div class="demo-ctl">
-            <button class="demo-btn" data-act="next">下一步</button>
-            <button class="demo-btn ghost" data-act="reset">重置</button>
-          </div>
+          <table class="tb">
+            <thead><tr><th style="width:196px;">输入</th><th style="width:384px;">数组中实际存入</th><th style="width:136px;">流中剩余</th></tr></thead>
+            <tbody>
+              <tr><td>Hello 回车</td><td>6 格：H e l l o \n \0</td><td>无</td></tr>
+              <tr><td>14 个字符＋回车</td><td>14 个 + \0，无换行</td><td>换行符</td></tr>
+              <tr><td>17 个字符＋回车</td><td>前 14 个 + \0</td><td>3 个字符与换行</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -947,6 +1209,17 @@ name[i] = <span class="str">'\0'</span>;
   <section class="slide dense" data-g="2" data-t="去掉换行符">
     <div class="s-title">去掉 fgets 留下的换行符</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="去掉换行符"] .two{gap:24px;}
+        .slide[data-t="去掉换行符"] .two pre.code{font-size:29px;margin:0;padding:10px 14px;}
+        .slide[data-t="去掉换行符"] .box{font-size:26px;line-height:1.5;}
+        .slide[data-t="去掉换行符"] .demo-note{min-height:96px;font-size:26px;line-height:1.5;}
+        .slide[data-t="去掉换行符"] .cases{margin-top:12px;font-size:26px;line-height:1.5;}
+        .slide[data-t="去掉换行符"] .cases div{display:flex;align-items:baseline;gap:10px;padding:5px 0;border-top:1px dashed #e2c3bf;}
+        .slide[data-t="去掉换行符"] .cases div:first-of-type{border-top:none;}
+        .slide[data-t="去掉换行符"] .cases b{flex:0 0 104px;color:#c0392b;font-size:26px;white-space:nowrap;}
+        .slide[data-t="去掉换行符"] .cases code{font-family:Consolas,"Courier New",monospace;font-size:25px;}
+      </style>
       <div class="two wide" style="align-items:start;">
         <div>
 <pre class="code" style="margin-top:0;"><span class="kw">char</span> s[<span class="num">15</span>];
@@ -955,22 +1228,11 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
 <span class="kw">printf</span>(<span class="str">"%s\n"</span>, s);</pre>
           <div class="box key tight" style="margin-top:8px;">
             <span class="label">strcspn 的返回值</span>
-            <code class="inline">strcspn(s, "\n")</code> 返回第一个 <code class="inline">\n</code> 的下标；没有换行时返回字符串长度。把该位置改成 <code class="inline">'\0'</code>，同时覆盖「有换行」和「无换行」两种情况。
+            <code class="inline">strcspn(s, "\n")</code> 返回第一个 <code class="inline">\n</code> 的下标；串里没有 <code class="inline">\n</code> 时，返回的是串长，正好是 <code class="inline">'\0'</code> 所在的位置，所以同一句赋值在两种情况下都对。
           </div>
           <div class="box red tight" style="margin-top:8px;">
             <span class="label">不处理会怎样</span>
-            输入 <code class="inline">Hello↵</code> 后串内是 <code class="inline">Hello\n</code>。串内 <code class="inline">\n</code> 与格式串 <code class="inline">\n</code> 各换一次行，屏幕就多出一个空行；<code class="inline">strcmp</code> 与 <code class="inline">"Hello"</code> 比较也不相等。
-            <div style="display:flex;gap:10px;margin-top:6px;">
-              <div style="flex:1;background:#fff;border:1px solid #e6b0aa;padding:5px 10px;">
-                <div style="font-size:24px;color:#c0392b;font-weight:700;">未处理 · 屏幕输出</div>
-<pre style="margin:2px 0 0;font-size:28px;line-height:1.3;">Hello
-（空行）</pre>
-              </div>
-              <div style="flex:1;background:#fff;border:1px solid #a9dfbf;padding:5px 10px;">
-                <div style="font-size:24px;color:#2e8b57;font-weight:700;">处理后 · 屏幕输出</div>
-<pre style="margin:2px 0 0;font-size:28px;line-height:1.3;">Hello</pre>
-              </div>
-            </div>
+            串内 <code class="inline">\n</code> 与 <code class="inline">printf</code> 格式串的 <code class="inline">\n</code> 各换一次行，屏幕就多一个空行；用 <code class="inline">strcmp</code> 把 <code class="inline">s</code> 与 <code class="inline">"Hello"</code> 比较时也不相等。
           </div>
         </div>
         <div class="demo" data-demo="stripnl" data-hint="点击“下一步”，观察换行符如何被结束符替换。" style="margin-top:0;">
@@ -979,19 +1241,23 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
             <div class="demo-prog"></div>
           </div>
           <div class="ar">
-            <div class="ar-row" style="grid-template-columns:repeat(8,42px);gap:3px;justify-content:center;">
+            <div class="ar-row" style="grid-template-columns:repeat(8,52px);gap:4px;justify-content:center;">
               <div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div>
             </div>
-            <div class="ar-row" style="grid-template-columns:repeat(8,42px);gap:3px;justify-content:center;margin-top:4px;">
+            <div class="ar-row" style="grid-template-columns:repeat(8,52px);gap:4px;justify-content:center;margin-top:5px;">
               <div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div>
             </div>
           </div>
-          <div class="demo-note" style="min-height:70px;"></div>
+          <div class="demo-note"></div>
           <div class="demo-ctl">
             <button class="demo-btn" data-act="next">下一步</button>
             <button class="demo-btn ghost" data-act="reset">重置</button>
           </div>
         </div>
+      </div>
+      <div class="box tip cases">
+        <div><b>有换行</b><span>输入 <code>Hello↵</code> → 串内 <code>Hello\n\0</code> → 返回 <code>5</code> → 赋值 <code>s[5]='\0'</code></span></div>
+        <div><b>无换行</b><span>14 个字符正好填满 → 串内没有 <code>\n</code> → 返回 <code>14</code> → 赋值 <code>s[14]='\0'</code>（原位重写一次）</span></div>
       </div>
     </div>
   </section>
@@ -999,44 +1265,120 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide dense" data-g="2" data-t="scanf 与 fgets">
     <div class="s-title">不要混用 scanf 与 fgets</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">int</span> n;  <span class="kw">char</span> s[<span class="num">80</span>];
-<span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;n);          <span class="cmt">/* 回车留在输入流 */</span>
-<span class="kw">fgets</span>(s, <span class="num">80</span>, <span class="kw">stdin</span>);    <span class="cmt">/* 只读到那个回车 */</span>
-<span class="kw">printf</span>(<span class="str">"整数%d和字串%s"</span>, n, s);  <span class="cmt">/* 字串为空 */</span></pre>
-      <div class="box red tight">
-        <span class="label">现象</span>
-        输入 <code class="inline">123↵</code> 再输入 <code class="inline">Hello↵</code>，<code class="inline">s</code> 是空串。<code class="inline">scanf</code> 读到数字即返回，换行留在输入流，被紧随的 <code class="inline">fgets</code> 立即读走。
+      <style>
+        .slide[data-t="scanf 与 fgets"] .s-body{display:flex;flex-direction:column;justify-content:flex-start;padding-top:2px;}
+        .slide[data-t="scanf 与 fgets"] .two{gap:24px;align-items:stretch;margin-top:0;}
+        .slide[data-t="scanf 与 fgets"] .pane{display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;padding:13px 12px 15px;border:3px solid var(--line);min-height:652px;}
+        .slide[data-t="scanf 与 fgets"] .bad{border-color:#c0392b;background:#fdeceb;}
+        .slide[data-t="scanf 与 fgets"] .good{border-color:#2e8b57;background:#eef8f1;}
+        .slide[data-t="scanf 与 fgets"] .pane-h{display:flex;align-items:center;gap:10px;font-size:32px;font-weight:800;line-height:1.2;margin-bottom:8px;}
+        .slide[data-t="scanf 与 fgets"] .bad .pane-h{color:#c0392b;}
+        .slide[data-t="scanf 与 fgets"] .good .pane-h{color:#2e8b57;}
+        .slide[data-t="scanf 与 fgets"] .pane-h .mk{font-size:34px;line-height:1;}
+        .slide[data-t="scanf 与 fgets"] .io{display:grid;grid-template-columns:1fr 240px;gap:14px;align-items:center;}
+        .slide[data-t="scanf 与 fgets"] .pane pre.code{margin:0;font-size:24px;padding:14px 14px;border-left-width:5px;line-height:1.75;}
+        .slide[data-t="scanf 与 fgets"] .run{margin-top:0;border:2px solid #c0392b;border-radius:10px;background:#fff;padding:14px 14px;display:flex;flex-direction:column;justify-content:center;}
+        .slide[data-t="scanf 与 fgets"] .good .run{border-color:#2e8b57;}
+        .slide[data-t="scanf 与 fgets"] .run-h{font-size:21px;font-weight:800;color:#c0392b;letter-spacing:.04em;line-height:1.2;}
+        .slide[data-t="scanf 与 fgets"] .good .run-h{color:#2e8b57;}
+        .slide[data-t="scanf 与 fgets"] .run-v{font-family:Consolas,"Courier New",monospace;font-size:24px;line-height:1.55;color:#124f83;margin-top:9px;white-space:pre-wrap;}
+        .slide[data-t="scanf 与 fgets"] .run-v i{font-style:normal;color:#a3b9c9;}
+        .slide[data-t="scanf 与 fgets"] .bad pre.code{background:#3d1b18;border-left-color:#c0392b;}
+        .slide[data-t="scanf 与 fgets"] .good pre.code{background:#0d2b45;border-left-color:#2e8b57;}
+        .slide[data-t="scanf 与 fgets"] .note{font-size:26px;line-height:1.68;padding:13px 16px;background:rgba(255,255,255,.72);border-radius:10px;color:#3b4d5e;}
+        .slide[data-t="scanf 与 fgets"] .note b{color:#c0392b;}
+        .slide[data-t="scanf 与 fgets"] .good .note b{color:#2e8b57;}
+      </style>
+      <div class="two">
+        <div class="pane bad">
+          <div class="pane-h"><span class="mk">✕</span>错误：%d 后面不留空格</div>
+          <div class="io">
+<pre class="code"><span class="kw">int</span> n;  <span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%d"</span>, &amp;n);
+<span class="kw">fgets</span>(s, <span class="num">15</span>, <span class="kw">stdin</span>);
+<span class="kw">printf</span>(<span class="str">"整数%d和字串%s"</span>, n, s);</pre>
+            <div class="run">
+              <div class="run-h">屏幕输出</div>
+              <div class="run-v">整数123和字串<br><i>（空）</i></div>
+            </div>
+          </div>
+          <div class="note">输入 <code class="inline">123</code> 回车，再输入 <code class="inline">Hello</code> 回车：<code class="inline">scanf("%d")</code> 把回车留在了流里，<code class="inline">fgets</code> 第一个读到的就是它，<b>Hello 根本没读进来</b>。开头的空格也救不了——它跳过的是本次读入之前的空白，残留的回车在它之后才出现。</div>
+        </div>
+        <div class="pane good">
+          <div class="pane-h"><span class="mk">✓</span>正确：空格写在 %d 后面</div>
+          <div class="io">
+<pre class="code"><span class="kw">int</span> n;  <span class="kw">char</span> s[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%d "</span>, &amp;n);
+<span class="kw">fgets</span>(s, <span class="num">15</span>, <span class="kw">stdin</span>);
+<span class="kw">printf</span>(<span class="str">"整数%d和字串%s"</span>, n, s);</pre>
+            <div class="run">
+              <div class="run-h">屏幕输出</div>
+              <div class="run-v">整数123和字串<br>Hello</div>
+            </div>
+          </div>
+          <div class="note">格式串<strong>末尾</strong>的空白跳过本次转换之后的所有空白，包括残留的回车，<code class="inline">fgets</code> 这才读到 Hello。<b>代价：</b>它要等下一个非空白字符出现才返回，交互输入时得先敲完 Hello 再回车。</div>
+        </div>
       </div>
-      <div class="box red tight">
-        <span class="label">易错：前置空格不管用</span>
-        <code class="inline">scanf(" %d", &amp;n)</code> 开头的空格只跳过<strong>本次读入之前</strong>的空白。残留回车是上一次 <code class="inline">%d</code> 读完留下的，在本句开始前就已存在，跳不到它。
-      </div>
-      <div class="box key tight">
-        <span class="label">有效：空格放在 %d 后面</span>
-        <code class="inline">scanf("%d ", &amp;n)</code> 或 <code class="inline">scanf("%d\n", &amp;n)</code>：格式串<strong>末尾</strong>的空白会跳过本次转换之后的所有空白，包括上次残留的回车。注意它要等到下一个非空白字符出现才返回，交互式输入时需再敲一个字符才继续。
-      </div>
-<pre class="code" style="margin-top:8px;"><span class="kw">scanf</span>(<span class="str">"%d "</span>, &amp;n);   <span class="cmt">/* 末尾空格吃掉残留回车 */</span>
-<span class="kw">fgets</span>(s, <span class="num">80</span>, <span class="kw">stdin</span>);   <span class="cmt">/* 这次读到 Hello */</span></pre>
     </div>
   </section>
 
   <section class="slide" data-g="2" data-t="输出的三种方式">
-    <div class="s-title">输出的三种方式</div>
+    <div class="s-title">三种输出方式</div>
     <div class="s-body">
-      <table class="tb">
-        <thead><tr><th style="width:220px;">方式</th><th style="width:260px;">遇到 \0 时的处理</th><th>是否换行</th></tr></thead>
-        <tbody>
-          <tr><td><code class="inline">puts(s)</code></td><td>输出到此停止</td><td><strong>自动换行：</strong>它把结尾的 <code class="inline">'\0'</code> 转换成换行符输出，不是串里另有一个换行。</td></tr>
-          <tr><td><code class="inline">printf("%s", s)</code></td><td>输出到此停止</td><td>不换行，<code class="inline">'\0'</code> 不输出也不转换，需要另写 <code class="inline">\n</code>。</td></tr>
-          <tr><td><code class="inline">printf("%c", s[i])</code></td><td>不识别结束符</td><td>由循环控制，逐个字符输出。</td></tr>
-        </tbody>
-      </table>
-<pre class="code" style="margin-top:8px;"><span class="kw">char</span> s[<span class="num">2</span>][<span class="num">5</span>] = {<span class="str">"Boy"</span>, <span class="str">"Girl"</span>};
-<span class="kw">puts</span>(s[<span class="num">0</span>]);   <span class="kw">puts</span>(s[<span class="num">1</span>]);      <span class="cmt">/* 行名即字符串 */</span>
-<span class="kw">printf</span>(<span class="str">"%s\n"</span>, s[<span class="num">0</span>]);   <span class="kw">printf</span>(<span class="str">"%s\n"</span>, s[<span class="num">1</span>]);  <span class="cmt">/* 输出相同 */</span></pre>
-      <div class="box tip tight">
-        <span class="label">二维字符数组的访问</span>
-        <code class="inline">s[i]</code> 是第 <code class="inline">i</code> 行的首地址，可整体交给 <code class="inline">puts</code> 或 <code class="inline">%s</code>；<code class="inline">s[i][j]</code> 才是该行中的单个字符。
+      <style>
+        .slide[data-t="输出的三种方式"] .two{grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;margin-top:0;}
+        .slide[data-t="输出的三种方式"] .pane{display:flex;flex-direction:column;justify-content:space-between;background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;}
+        .slide[data-t="输出的三种方式"] .pane-h{display:flex;align-items:baseline;gap:10px;font-size:28px;font-weight:800;color:var(--blue-700);line-height:1.2;margin-bottom:12px;}
+        .slide[data-t="输出的三种方式"] .pane-h em{font-style:normal;font-family:Consolas,"Courier New",monospace;font-size:23px;font-weight:700;color:#7f9bb0;}
+        .slide[data-t="输出的三种方式"] .pane pre.code{font-size:25px;margin:0;padding:14px 14px;line-height:1.75;}
+        .slide[data-t="输出的三种方式"] .io{display:grid;grid-template-columns:1fr 226px;gap:14px;align-items:center;margin-top:12px;}
+        .slide[data-t="输出的三种方式"] .run{border:2px solid #2e8b57;border-radius:10px;background:#fff;padding:11px 14px;}
+        .slide[data-t="输出的三种方式"] .run-h{font-size:20px;font-weight:800;color:#2e8b57;letter-spacing:.04em;line-height:1.2;}
+        .slide[data-t="输出的三种方式"] .run-v{font-family:Consolas,"Courier New",monospace;font-size:24px;line-height:1.44;color:#124f83;margin-top:6px;}
+        .slide[data-t="输出的三种方式"] .run-v span{display:block;}
+        .slide[data-t="输出的三种方式"] .run-v .l2{color:#c0392b;}
+        .slide[data-t="输出的三种方式"] table.tb{font-size:25px;margin:0;table-layout:fixed;}
+        .slide[data-t="输出的三种方式"] table.tb td,
+        .slide[data-t="输出的三种方式"] table.tb thead th{padding:11px 13px;}
+        .slide[data-t="输出的三种方式"] table.tb code.inline{font-size:22px;}
+        .slide[data-t="输出的三种方式"] .pane .box{margin:16px 0 0;font-size:24px;line-height:1.6;padding:12px 16px;}
+        .slide[data-t="输出的三种方式"] .pane .box code.inline{font-size:23px;}
+        .slide[data-t="输出的三种方式"] .pane .box.tip{margin-top:0;}
+      </style>
+      <div class="two">
+        <div class="pane">
+          <div class="pane-h">一维数组 <em>char s[15]</em></div>
+          <table class="tb">
+            <thead><tr><th style="width:268px;">方式</th><th>输出到 <code class="inline nul">'\0'</code> 时</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline">puts(s)</code></td><td>停止输出，再<strong>自己补一个换行</strong>；串里若已有 <code class="inline">\n</code>（fgets 读入的就有），屏幕会空出两行。</td></tr>
+              <tr><td><code class="inline">printf("%s", s)</code></td><td>停止输出，<strong>不换行</strong>；要换行得在格式串末尾自己写 <code class="inline">\n</code>。</td></tr>
+              <tr><td><code class="inline">printf("%c", s[i])</code></td><td>不看结束符，输出到哪里由循环的下标决定。</td></tr>
+            </tbody>
+          </table>
+          <div class="box red tight">
+            <span class="label">串里没有 '\0' 会怎样</span>
+            找不到停下的位置：<code class="inline">puts</code> 与 <code class="inline">printf("%s")</code> 会继续往后读，把数组外面的内容也当字符输出，直到偶然碰到一个 0 字节——屏幕上是乱码，程序也可能崩溃。
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-h">二维数组 <em>char str[2][5]</em></div>
+<pre class="code"><span class="kw">char</span> str[<span class="num">2</span>][<span class="num">5</span>] = {<span class="str">"Boy"</span>, <span class="str">"Girl"</span>};</pre>
+          <div class="io">
+<pre class="code"><span class="kw">puts</span>(str[<span class="num">0</span>]);
+<span class="kw">puts</span>(str[<span class="num">1</span>]);
+<span class="kw">printf</span>(<span class="str">"%s\n"</span>, str[<span class="num">0</span>]);
+<span class="kw">printf</span>(<span class="str">"%s\n"</span>, str[<span class="num">1</span>]);</pre>
+            <div class="run">
+              <div class="run-h">屏幕输出</div>
+              <div class="run-v"><span class="l1">Boy</span><span class="l1">Girl</span><span class="l2">Boy</span><span class="l2">Girl</span></div>
+            </div>
+          </div>
+          <div class="box tip tight">
+            <span class="label">四条语句，四行输出</span>
+            每条语句各打一行，两个串因此各出现两次：<span style="color:#124f83;font-weight:700;">前两行由 <code class="inline">puts</code> 打出</span>，<span style="color:#c0392b;font-weight:700;">后两行由 <code class="inline">printf</code> 打出</span>。<code class="inline">puts</code> 的换行是它自己加的，<code class="inline">printf</code> 的换行来自格式串里的 <code class="inline">\n</code>。
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1044,14 +1386,33 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide dense" data-g="3" data-t="strlen 与 sizeof">
     <div class="s-title">strlen 与 sizeof 的区别</div>
     <div class="s-body">
-      <div class="two wide" style="align-items:start;">
-        <div>
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> p[] = <span class="str">"hello!"</span>;
-<span class="kw">char</span> q[<span class="num">10</span>] = {<span class="str">'h'</span>,<span class="str">'e'</span>,<span class="str">'l'</span>,<span class="str">'l'</span>,<span class="str">'o'</span>,<span class="str">'!'</span>};
-<span class="kw">printf</span>(<span class="str">"%d %d\n"</span>, <span class="kw">strlen</span>(p), <span class="kw">sizeof</span>(p));
-<span class="kw">printf</span>(<span class="str">"%d %d\n"</span>, <span class="kw">strlen</span>(q), <span class="kw">sizeof</span>(q));</pre>
-          <div class="out" style="margin-top:8px;">6 7
+      <style>
+        .slide[data-t="strlen 与 sizeof"] .two.wide{gap:26px;align-items:stretch;}
+        .slide[data-t="strlen 与 sizeof"] .ar-row + .ar-row .ac{font-size:26px;}
+        .slide[data-t="strlen 与 sizeof"] .left{display:flex;flex-direction:column;}
+        .slide[data-t="strlen 与 sizeof"] .left pre.code{font-size:29px;margin:0;line-height:1.42;}
+        .slide[data-t="strlen 与 sizeof"] .left .out{font-size:27px;margin:8px 0 0;}
+        .slide[data-t="strlen 与 sizeof"] .left .box{margin:14px 0 0;font-size:26px;line-height:1.55;flex:1 1 auto;}
+        .slide[data-t="strlen 与 sizeof"] .left ul{margin:2px 0 0;padding-left:1.1em;}
+        .slide[data-t="strlen 与 sizeof"] .left li{margin-bottom:6px;}
+        .slide[data-t="strlen 与 sizeof"] .left li:last-child{margin-bottom:0;}
+      </style>
+      <div class="two wide">
+        <div class="left">
+<pre class="code"><span class="kw">char</span> s1[] = <span class="str">"hello!"</span>;
+<span class="kw">char</span> s2[<span class="num">10</span>] = {<span class="str">'h'</span>,<span class="str">'e'</span>,<span class="str">'l'</span>,<span class="str">'l'</span>,<span class="str">'o'</span>,<span class="str">'!'</span>};
+<span class="kw">printf</span>(<span class="str">"%d %d\n"</span>, <span class="kw">strlen</span>(s1), <span class="kw">sizeof</span>(s1));
+<span class="kw">printf</span>(<span class="str">"%d %d\n"</span>, <span class="kw">strlen</span>(s2), <span class="kw">sizeof</span>(s2));</pre>
+          <div class="out">6 7
 6 10</div>
+          <div class="box key tight">
+            <span class="label">要点</span>
+            <ul>
+              <li><code class="inline">strlen</code> 从首地址数到 <code class="inline">'\0'</code> 之前，得到<strong>有效字符数</strong>，不含结束符。</li>
+              <li><code class="inline">sizeof</code> 给出数组<strong>占用的总字节数</strong>，包含未使用的单元。</li>
+              <li>两者与「容量 / 实际个数分离」是同一条原则。</li>
+            </ul>
+          </div>
         </div>
         <div class="demo" data-demo="lensize" data-hint="点击“下一步”，比较 strlen 与 sizeof 各数到哪里。" style="margin-top:0;">
           <div class="demo-head">
@@ -1060,62 +1421,138 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
           </div>
           <div class="ar">
             <div class="ar-row" style="grid-template-columns:50px repeat(7,52px);gap:3px;justify-content:center;">
-              <div class="ar-tag">p</div><div class="ac">h</div><div class="ac">e</div><div class="ac">l</div><div class="ac">l</div><div class="ac">o</div><div class="ac">!</div><div class="ac">\0</div>
+              <div class="ar-tag">s1</div><div class="ac">h</div><div class="ac">e</div><div class="ac">l</div><div class="ac">l</div><div class="ac">o</div><div class="ac">!</div><div class="ac">\0</div>
             </div>
             <div class="ar-row" style="grid-template-columns:50px repeat(10,37px);gap:3px;justify-content:center;margin-top:4px;">
-              <div class="ar-tag">q</div><div class="ac">h</div><div class="ac">e</div><div class="ac">l</div><div class="ac">l</div><div class="ac">o</div><div class="ac">!</div><div class="ac">\0</div><div class="ac">\0</div><div class="ac">\0</div><div class="ac">\0</div>
+              <div class="ar-tag">s2</div><div class="ac">h</div><div class="ac">e</div><div class="ac">l</div><div class="ac">l</div><div class="ac">o</div><div class="ac">!</div><div class="ac">\0</div><div class="ac">\0</div><div class="ac">\0</div><div class="ac">\0</div>
             </div>
           </div>
-          <div class="demo-note" style="min-height:70px;"></div>
+          <div class="demo-note" style="min-height:200px;"></div>
           <div class="demo-ctl">
             <button class="demo-btn" data-act="next">下一步</button>
             <button class="demo-btn ghost" data-act="reset">重置</button>
           </div>
         </div>
       </div>
-      <div class="box key tight" style="margin-top:8px;">
-        <span class="label">要点</span>
-        <code class="inline">strlen</code> 从首地址数到 <code class="inline">'\0'</code> 之前，结果是<strong>有效字符数</strong>；<code class="inline">sizeof</code> 给出数组<strong>占用的总字节数</strong>，包括未使用的单元。
-      </div>
     </div>
   </section>
 
-  <section class="slide" data-g="3" data-t="字符串复制 strcpy">
+<section class="slide" data-g="3" data-t="字符串复制 strcpy">
     <div class="s-title">字符串复制：strcpy</div>
     <div class="s-body">
-      <div class="box red tight">
-        <span class="label">✗ 最易错：不能用赋值号</span>
-        <code class="inline">str1 = "Wuhan";</code> 非法。数组名是地址常量，不能作赋值左值。定义时可以用字符串常量初始化，定义之后只能借助 <code class="inline">strcpy</code> 复制，或逐个元素赋值。
+      <style>
+        .slide[data-t="字符串复制 strcpy"] .pane{display:flex;flex-direction:column;border-radius:14px;padding:10px 14px 12px;border:3px solid var(--line);}
+        .slide[data-t="字符串复制 strcpy"] .bad{border-color:#c0392b;background:#fdeceb;}
+        .slide[data-t="字符串复制 strcpy"] .good{border-color:#2e8b57;background:#eef8f1;}
+        .slide[data-t="字符串复制 strcpy"] .pane-h{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:800;line-height:1.2;margin-bottom:8px;}
+        .slide[data-t="字符串复制 strcpy"] .bad .pane-h{color:#c0392b;}
+        .slide[data-t="字符串复制 strcpy"] .good .pane-h{color:#2e8b57;}
+        .slide[data-t="字符串复制 strcpy"] .pane-h .mk{font-size:38px;line-height:1;}
+        .slide[data-t="字符串复制 strcpy"] .pane pre.code{margin:0;font-size:28px;padding:8px 12px;border-left-width:5px;}
+        .slide[data-t="字符串复制 strcpy"] .bad pre.code{background:#3d1b18;border-left-color:#c0392b;}
+        .slide[data-t="字符串复制 strcpy"] .good pre.code{background:#0d2b45;border-left-color:#2e8b57;}
+        .slide[data-t="字符串复制 strcpy"] .note{font-size:24px;line-height:1.45;margin-top:8px;color:#3b4d5e;}
+        .slide[data-t="字符串复制 strcpy"] .low{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;margin-top:16px;align-items:start;}
+        .slide[data-t="字符串复制 strcpy"] .low pre.code{margin:0;font-size:29px;padding:9px 14px;}
+        .slide[data-t="字符串复制 strcpy"] .low .box{margin:0 0 10px;font-size:26px;line-height:1.5;}
+        .slide[data-t="字符串复制 strcpy"] .low .note{font-size:26px;line-height:1.55;margin-top:14px;color:#3b4d5e;}
+      </style>
+      <div class="two" style="gap:24px;">
+        <div class="pane bad">
+          <div class="pane-h"><span class="mk" style="font-weight:900;">✕</span>错误：用赋值号整体赋值</div>
+<pre class="code"><span class="kw">char</span> s1[<span class="num">15</span>];
+s1 = <span class="str">"Wuhan"</span>;        <span class="cmt">/* 编译错误 */</span></pre>
+          <div class="note">数组名是地址常量，不能放在赋值号左边。定义之后，也不能再用字符串常量整体赋值。</div>
+        </div>
+        <div class="pane good">
+          <div class="pane-h"><span class="mk">✓</span>正确：用 strcpy</div>
+<pre class="code"><span class="kw">char</span> s1[<span class="num">15</span>];
+<span class="kw">strcpy</span>(s1, <span class="str">"Wuhan"</span>);   <span class="cmt">/* 逐个字符复制 */</span></pre>
+          <div class="note"><code class="inline">strcpy</code> 把字符连同 <code class="inline">'\0'</code> 一起写进第一个数组，相当于整体赋值。</div>
+        </div>
       </div>
-<pre class="code" style="margin-top:8px;"><span class="kw">char</span> str1[<span class="num">10</span>];
-<span class="kw">strcpy</span>(str1, <span class="str">"Beijing"</span>);   <span class="cmt">/* 复制进去 */</span>
-<span class="kw">puts</span>(str1);
-<span class="kw">strcpy</span>(str1, <span class="str">"Wuhan"</span>);     <span class="cmt">/* 覆盖原内容 */</span>
-<span class="kw">puts</span>(str1);</pre>
-      <div class="box key tight">
-        <span class="label">三件事</span>
-        把第二个参数中的字符连同 <code class="inline">'\0'</code> 一起复制到第一个数组；第二个参数不变；函数返回第一个数组的首地址。
-      </div>
-      <div class="box warn tight">
-        <span class="label">目标空间必须够</span>
-        <code class="inline">str1</code> 的容量必须大于被复制字符串的长度加 1。<code class="inline">strcpy</code> 不检查目标大小，空间不足会越界写入，这是它最常被诟病的地方。
+      <div class="low">
+        <div>
+<pre class="code"><span class="kw">char</span> s1[<span class="num">15</span>] = <span class="str">"Wuhan"</span>, s2[<span class="num">15</span>];
+s2 = s1;           <span class="cmt">/* 编译错误：数组名不能赋值 */</span>
+<span class="kw">strcpy</span>(s2, s1);    <span class="cmt">/* 正确：逐个字符复制 */</span>
+<span class="kw">puts</span>(s1);  <span class="kw">puts</span>(s2);  <span class="cmt">/* 都是 Wuhan */</span></pre>
+          <div class="note">
+            两个数组之间也是同一个道理：赋值号只搬得动单个数值，搬不动一串字符，复制只能靠 <code class="inline">strcpy</code> 一格一格地写。
+          </div>
+        </div>
+        <div>
+          <div class="box key tight">
+            <span class="label">三件事</span>
+            把第二个参数中的字符连同 <code class="inline">'\0'</code> 一起复制到第一个数组；第二个参数不变；函数返回第一个数组的首地址。
+          </div>
+          <div class="box warn tight">
+            <span class="label">目标空间必须够</span>
+            容量要大于被复制字符串的长度加 1。<code class="inline">strcpy</code> 不检查目标大小，空间不足会越界写入。
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="slide" data-g="3" data-t="字符串连接 strcat">
+  <section class="slide dense" data-g="3" data-t="字符串连接 strcat">
     <div class="s-title">字符串连接：strcat</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> str1[<span class="num">12</span>] = <span class="str">"World"</span>, str2[<span class="num">6</span>] = <span class="str">" Cup"</span>;
-<span class="kw">printf</span>(<span class="str">"%s"</span>, <span class="kw">strcat</span>(str1, str2));</pre>
-      <div class="out" style="margin-top:8px;">World Cup</div>
-      <div class="box key tight">
-        <span class="label">连接的过程</span>
-        找到 <code class="inline">str1</code> 末尾的 <code class="inline">'\0'</code>，从那个位置开始写入 <code class="inline">str2</code> 的内容，最后再写一个 <code class="inline">'\0'</code>。结果是 <code class="inline">World Cup</code>，<code class="inline">str2</code> 保持不变。
-      </div>
-      <div class="box warn tight">
-        <span class="label">空间计算</span>
-        <code class="inline">str1</code> 原串长 5，<code class="inline">str2</code> 长 4，连接后有效字符 9 个，加上结束符需要 10 个单元。声明为 12 是够的；若写成 <code class="inline">char str1[8]</code> 就越界。
+      <style>
+        .slide[data-t="字符串连接 strcat"] .two{gap:30px;align-items:stretch;}
+        .slide[data-t="字符串连接 strcat"] .lft{display:flex;flex-direction:column;}
+        .slide[data-t="字符串连接 strcat"] .lft pre.code{font-size:27px;margin:0;padding:16px 18px;line-height:1.62;}
+        .slide[data-t="字符串连接 strcat"] .lft .box{margin:22px 0 0;font-size:26px;line-height:1.62;padding:16px 22px;}
+        .slide[data-t="字符串连接 strcat"] .lft .box code.inline{font-size:23px;}
+        .slide[data-t="字符串连接 strcat"] .concat-steps{margin:0;padding-left:1.25em;}
+        .slide[data-t="字符串连接 strcat"] .concat-steps li{margin:0 0 9px;font-size:25px;line-height:1.56;}
+        .slide[data-t="字符串连接 strcat"] .concat-steps li:last-child{margin-bottom:0;}
+        .slide[data-t="字符串连接 strcat"] .concat-steps li::marker{color:var(--orange);font-weight:900;}
+        .slide[data-t="字符串连接 strcat"] .demo{margin-top:0;display:flex;flex-direction:column;}
+        .slide[data-t="字符串连接 strcat"] .cg{flex:1 1 auto;display:grid;grid-template-columns:96px auto;gap:14px 12px;justify-content:center;align-items:center;align-content:center;}
+        .slide[data-t="字符串连接 strcat"] .cg-lab{font-size:24px;color:#124f83;font-weight:700;text-align:right;font-family:Consolas,"Courier New",monospace;line-height:1.2;}
+        .slide[data-t="字符串连接 strcat"] .ar-row .ac{height:64px;font-size:34px;border-width:2px;border-radius:8px;}
+        .slide[data-t="字符串连接 strcat"] .demo-note{min-height:86px;font-size:27px;line-height:1.55;}
+        .slide[data-t="字符串连接 strcat"] .demo-head{margin-bottom:8px;}
+        .slide[data-t="字符串连接 strcat"] .demo-ctl{margin-top:auto;}
+      </style>
+      <div class="two wide" style="grid-template-columns:0.86fr 1.14fr;gap:28px;align-items:stretch;">
+        <div class="lft">
+<pre class="code"><span class="kw">char</span> s1[<span class="num">12</span>] = <span class="str">"World"</span>;
+<span class="kw">char</span> s2[<span class="num">6</span>]  = <span class="str">" Cup"</span>;
+<span class="kw">strcat</span>(s1, s2);      <span class="cmt">/* 接到 s1 末尾 */</span>
+<span class="kw">printf</span>(<span class="str">"%s\n"</span>, s1);  <span class="cmt">/* World Cup */</span></pre>
+          <div class="box key tight">
+            <span class="label">连接的过程</span>
+            <ol class="concat-steps">
+              <li>先找到 <code class="inline">s1</code> 末尾的 <code class="inline">'\0'</code>，它在第 5 格。</li>
+              <li>从这一格起把 <code class="inline">s2</code> 逐个写入，空格照搬：第 5～8 格是 <code class="inline">SP</code>、<code class="inline">C</code>、<code class="inline">u</code>、<code class="inline">p</code>。</li>
+              <li>写完再补一个 <code class="inline">'\0'</code>，落在第 9 格。</li>
+              <li><code class="inline">s2</code> 本身不变，它只被读了一遍。</li>
+              <li>空间：5 + 4 共 9 个字符，加结束符需 10 格；声明 12 格够用，写 <code class="inline">char s1[8]</code> 就越界。</li>
+            </ol>
+          </div>
+        </div>
+        <div class="demo" data-demo="strcat" data-hint="点击“下一步”，看 s2 的字符逐个接到 s1 的 \0 位置。">
+          <div class="demo-head">
+            <div class="demo-title">strcat(s1, s2)</div>
+            <div class="demo-prog"></div>
+          </div>
+          <div class="cg">
+            <div class="cg-lab">s1[12]</div>
+            <div class="ar-row" style="grid-template-columns:repeat(12,56px);gap:4px;"><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div></div>
+            <div class="cg-lab">s2[6]</div>
+            <div class="ar-row six" style="grid-template-columns:repeat(6,56px);gap:4px;"><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div><div class="ac">·</div></div>
+            <div class="cg-lab">下标</div>
+            <div class="ar-row" style="grid-template-columns:repeat(12,56px);gap:4px;"><div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div><div class="ar-tag">5</div><div class="ar-tag">6</div><div class="ar-tag">7</div><div class="ar-tag">8</div><div class="ar-tag">9</div><div class="ar-tag">10</div><div class="ar-tag">11</div></div>
+          </div>
+          <div class="demo-note"></div>
+          <div class="demo-ctl">
+            <button class="demo-btn" data-act="next">下一步</button>
+            <button class="demo-btn ghost" data-act="prev">上一步</button>
+            <button class="demo-btn ghost" data-act="reset">重置</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1123,20 +1560,59 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide" data-g="3" data-t="字符串比较 strcmp">
     <div class="s-title">字符串比较：strcmp</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">int</span> r = <span class="kw">strcmp</span>(s1, s2);
+      <style>
+        .slide[data-t="字符串比较 strcmp"] .two{gap:26px;align-items:stretch;}
+        .slide[data-t="字符串比较 strcmp"] .lft{display:flex;flex-direction:column;}
+        .slide[data-t="字符串比较 strcmp"] .lft pre.code{font-size:30px;margin:0;padding:14px 18px;line-height:1.58;}
+        .slide[data-t="字符串比较 strcmp"] .lft table.tb{font-size:25px;margin-top:14px;}
+        .slide[data-t="字符串比较 strcmp"] .lft table.tb td,
+        .slide[data-t="字符串比较 strcmp"] .lft table.tb thead th{padding:11px 12px;}
+        .slide[data-t="字符串比较 strcmp"] .lft table.tb code.inline{font-size:22px;}
+        .slide[data-t="字符串比较 strcmp"] .lft .box{margin:14px 0 0;font-size:26px;line-height:1.66;padding:14px 20px;}
+        .slide[data-t="字符串比较 strcmp"] .rgt{display:flex;flex-direction:column;background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;}
+        .slide[data-t="字符串比较 strcmp"] .rgt-h{font-size:27px;font-weight:800;color:var(--blue-700);line-height:1.2;margin-bottom:12px;}
+        .slide[data-t="字符串比较 strcmp"] .use{margin:0 0 14px;font-size:24px;line-height:1.5;padding:11px 16px;}
+        .slide[data-t="字符串比较 strcmp"] .use:last-child{margin-bottom:0;}
+        .slide[data-t="字符串比较 strcmp"] .use pre.code{font-size:23px;margin:8px 0 0;padding:9px 12px;line-height:1.52;}
+      </style>
+      <div class="two wide" style="grid-template-columns:0.94fr 1.06fr;gap:26px;align-items:stretch;">
+        <div class="lft">
+<pre class="code"><span class="kw">int</span> r = <span class="kw">strcmp</span>(s1, s2);
 <span class="cmt">/* r == 0　相等 */</span>
 <span class="cmt">/* r &gt; 0　s1 大 */</span>
 <span class="cmt">/* r &lt; 0　s1 小 */</span></pre>
-      <table class="tb" style="margin-top:8px;">
-        <tbody>
-          <tr><td><code class="inline">strcmp("abcd", "ABCD")</code></td><td>大于 0：'a' 的 ASCII 码大于 'A'。</td></tr>
-          <tr><td><code class="inline">strcmp("ABCD", "AbCD")</code></td><td>小于 0：第 2 个字符 'B' 小于 'b'。</td></tr>
-          <tr><td><code class="inline">strcmp("pen", "pencil")</code></td><td>小于 0：前面相同，'\0' 小于 'c'。</td></tr>
-        </tbody>
-      </table>
-      <div class="box key tight">
-        <span class="label">比较规则</span>
-        从第一个字符开始按 ASCII 码逐对比较，遇到不同字符即返回差值符号；全部相同则比较结束符，返回 0。按此规则比较，即得字典序。
+          <table class="tb">
+            <tbody>
+              <tr><td><code class="inline">strcmp("abcd", "ABCD")</code></td><td>大于 0：'a' 大于 'A'。</td></tr>
+              <tr><td><code class="inline">strcmp("ABCD", "AbCD")</code></td><td>小于 0：'B' 小于 'b'。</td></tr>
+              <tr><td><code class="inline">strcmp("pen", "pencil")</code></td><td>小于 0：'\0' 小于 'c'。</td></tr>
+            </tbody>
+          </table>
+          <div class="box key tight">
+            <span class="label">比较规则</span>
+            从第一个字符开始按 ASCII 码逐对比较，遇到不同字符即返回差值符号；全部相同则比较结束符，返回 0。按此规则比较，即得字典序。
+          </div>
+        </div>
+        <div class="rgt">
+          <div class="rgt-h">两个常见用法</div>
+          <div class="box tip use">
+            <span class="label">① 比大小：决定谁先输出</span>
+<pre class="code"><span class="kw">char</span> s1[<span class="num">15</span>] = <span class="str">"pear"</span>, s2[<span class="num">15</span>] = <span class="str">"apple"</span>;
+<span class="kw">if</span> (<span class="kw">strcmp</span>(s1, s2) &gt; <span class="num">0</span>)   <span class="cmt">/* pear 大 */</span>
+    <span class="kw">printf</span>(<span class="str">"%s %s"</span>, s2, s1);
+<span class="kw">else</span>
+    <span class="kw">printf</span>(<span class="str">"%s %s"</span>, s1, s2);</pre>
+          </div>
+          <div class="box key use">
+            <span class="label">② 判相等：口令必须一字不差</span>
+<pre class="code"><span class="kw">char</span> key[<span class="num">15</span>];
+<span class="kw">scanf</span>(<span class="str">"%14s"</span>, key);
+<span class="kw">if</span> (<span class="kw">strcmp</span>(key, <span class="str">"c2026"</span>) == <span class="num">0</span>)
+    <span class="kw">printf</span>(<span class="str">"密码正确\n"</span>);
+<span class="kw">else</span>
+    <span class="kw">printf</span>(<span class="str">"密码错误\n"</span>);</pre>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1144,19 +1620,25 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide" data-g="3" data-t="相等比较的陷阱">
     <div class="s-title">相等比较：三种数据三种写法</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="相等比较的陷阱"] table.tb td,
+        .slide[data-t="相等比较的陷阱"] table.tb thead th{padding:17px 18px;}
+        .slide[data-t="相等比较的陷阱"] pre.code{font-size:32px;line-height:1.55;}
+        .slide[data-t="相等比较的陷阱"] .box{font-size:33px;line-height:1.7;padding:20px 28px;}
+      </style>
       <table class="tb">
-        <thead><tr><th style="width:180px;">数据类型</th><th>正确的相等判断</th></tr></thead>
+        <thead><tr><th style="width:220px;">数据类型</th><th>正确的相等判断</th></tr></thead>
         <tbody>
-          <tr><td>整数</td><td><code class="inline">a == b</code></td></tr>
+          <tr><td>整数或字符</td><td><code class="inline">a == b</code></td></tr>
           <tr><td>浮点数</td><td><code class="inline">fabs(a - b) &lt; 1e-6</code></td></tr>
           <tr><td>字符串</td><td><code class="inline">strcmp(a, b) == 0</code></td></tr>
         </tbody>
       </table>
-<pre class="code" style="margin-top:8px;"><span class="kw">char</span> a[] = <span class="str">"abcd"</span>, b[] = <span class="str">"abcd"</span>;
-<span class="kw">if</span> (a == b)  <span class="kw">printf</span>(<span class="str">"Yes"</span>);  <span class="cmt">/* 结果总是 No */</span></pre>
+<pre class="code" style="margin-top:8px;"><span class="kw">char</span> s1[] = <span class="str">"abcd"</span>, s2[] = <span class="str">"abcd"</span>;
+<span class="kw">if</span> (s1 == s2)  <span class="kw">printf</span>(<span class="str">"Yes"</span>);  <span class="cmt">/* 条件永不成立，什么都不输出 */</span></pre>
       <div class="box red tight">
-        <span class="label">为什么是 No</span>
-        数组名代表首地址。两个数组各占一段空间，<code class="inline">a == b</code> 比较的是两个首地址是否相同，与里面的字符无关。若要比较内容，必须写 <code class="inline">strcmp(a, b) == 0</code>。
+        <span class="label">为什么判为不等</span>
+        数组名代表首地址。两个数组各占一段空间，<code class="inline">s1 == s2</code> 比较的是两个首地址是否相同，与里面的字符无关。若要比较内容，必须写 <code class="inline">strcmp(s1, s2) == 0</code>。
       </div>
     </div>
   </section>
@@ -1164,8 +1646,10 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide" data-g="3" data-t="大小写转换函数">
     <div class="s-title">大小写转换函数</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">strlwr</span>(<span class="str">"AbCd"</span>);   <span class="cmt">/* abcd */</span>
-<span class="kw">strupr</span>(<span class="str">"AbCd"</span>);   <span class="cmt">/* ABCD */</span></pre>
+<pre class="code" style="margin-top:0;"><span class="kw">char</span> s[<span class="num">15</span>] = <span class="str">"AbCd"</span>;
+<span class="kw">strlwr</span>(s);   <span class="cmt">/* s 变成 "abcd" */</span>
+<span class="kw">strupr</span>(s);   <span class="cmt">/* 再变成 "ABCD" */</span>
+<span class="cmt">/* 参数必须是数组：字符串常量不能改 */</span></pre>
       <div class="box warn tight">
         <span class="label">函数归类</span>
         <code class="inline">strlen</code>、<code class="inline">strcpy</code>、<code class="inline">strcat</code>、<code class="inline">strcmp</code> 属于标准库，各平台都提供。<code class="inline">strlwr</code>、<code class="inline">strupr</code> 是常见的扩展函数，不在 ISO C 标准中，移植时要留意。
@@ -1174,50 +1658,103 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
         <span class="label">典型用途</span>
         登录验证时忽略用户名大小写：先把输入统一转成小写，再与预存的用户名用 <code class="inline">strcmp</code> 比较。可以避免因大小写不同而被判为不相等。
       </div>
+<pre class="code" style="margin-top:10px;"><span class="kw">char</span> input[<span class="num">20</span>] = <span class="str">"Student"</span>, user[<span class="num">20</span>] = <span class="str">"student"</span>;
+<span class="kw">strlwr</span>(input);   <span class="cmt">/* 统一转小写 */</span>
+<span class="kw">if</span> (<span class="kw">strcmp</span>(input, user) == <span class="num">0</span>) <span class="kw">printf</span>(<span class="str">"用户名正确"</span>);</pre>
     </div>
   </section>
 
-  <section class="slide dense" data-g="4" data-t="排序：思路">
+    <section class="slide dense" data-g="4" data-t="排序：思路">
     <div class="s-title">综合案例：五个字符串排序</div>
     <div class="s-body">
-      <p>读入五个由空格分隔的单词，按字典序输出。数据用 <code class="inline">char str[5][80]</code> 存放，每行是一个字符串。</p>
-<pre class="code" style="margin-top:0;"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
+      <style>
+        .slide[data-t="排序：思路"] .two{gap:22px;align-items:stretch;margin-top:0;}
+        .slide[data-t="排序：思路"] .pane{display:flex;flex-direction:column;background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:4px 11px 4px;}
+        .slide[data-t="排序：思路"] .pane-h{font-size:25px;font-weight:700;color:var(--blue-700);line-height:1.15;margin-bottom:4px;}
+        .slide[data-t="排序：思路"] .pane pre.code{font-size:24px;line-height:1.24;margin:0;padding:4px 9px;}
+        .slide[data-t="排序：思路"] .box{margin:2px 0 4px;}
+        .slide[data-t="排序：思路"] .box code.inline{font-size:25px;}
+      </style>
+      <p>读入五个由空格分隔的单词，用 <code class="inline">char str[5][80]</code> 存放，按字典序输出。</p>
+      <div class="two">
+        <div class="pane">
+          <div class="pane-h">整型数组：直接比较、直接赋值</div>
+<pre class="code"><span class="kw">int</span> a[<span class="num">5</span>], tem;              <span class="cmt">/* tem 是整数 */</span>
+<span class="kw">int</span> i, j, t;                <span class="cmt">/* t 是下标 */</span>
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
     t = i;
     <span class="kw">for</span> (j = i + <span class="num">1</span>; j &lt; <span class="num">5</span>; j++)
-        <span class="kw">if</span> (<span class="kw">strcmp</span>(str[t], str[j]) &gt; <span class="num">0</span>) t = j;
+        <span class="kw">if</span> (a[j] &lt; a[t])     <span class="cmt">/* 直接比 */</span>
+            t = j;
     <span class="kw">if</span> (t != i) {
-        <span class="kw">strcpy</span>(tem, str[i]);
+        tem = a[i];        <span class="cmt">/* 直接换 */</span>
+        a[i] = a[t];
+        a[t] = tem;
+    }
+}</pre>
+        </div>
+        <div class="pane">
+          <div class="pane-h">字符数组：strcmp 比较、strcpy 赋值</div>
+<pre class="code"><span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>], tem[<span class="num">80</span>];    <span class="cmt">/* tem 是数组 */</span>
+<span class="kw">int</span> i, j, t;                <span class="cmt">/* t 是下标 */</span>
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
+    t = i;
+    <span class="kw">for</span> (j = i + <span class="num">1</span>; j &lt; <span class="num">5</span>; j++)
+        <span class="kw">if</span> (<span class="kw">strcmp</span>(str[t], str[j]) &gt; <span class="num">0</span>)
+            t = j;
+    <span class="kw">if</span> (t != i) {
+        <span class="kw">strcpy</span>(tem, str[i]);   <span class="cmt">/* 复制 */</span>
         <span class="kw">strcpy</span>(str[i], str[t]);
         <span class="kw">strcpy</span>(str[t], tem);
     }
 }</pre>
-      <div class="box warn tight">
-        <span class="label">为什么不能写 str[i] = str[t]</span>
-        数组名是地址常量，不能作为赋值左值。字符串整行交换必须借助临时字符数组 <code class="inline">tem</code>，用 <code class="inline">strcpy</code> 复制三次完成。整型数组交换元素则可以直接写 <code class="inline">t = a[i]</code>，因为那里交换的是单个整数。
+        </div>
+      </div>
+      <div class="box key tight">
+        <span class="label">只有两处不同</span>
+        外层循环、<code class="inline">t</code> 和交换位置完全一样。比较换成 <code class="inline">strcmp(str[t], str[j]) &gt; 0</code>，赋值换成 <code class="inline">strcpy</code>（数组名不能作左值）。<code class="inline">tem</code> 的类型跟着变：整型 <code class="inline">int tem</code>，字符串 <code class="inline">char tem[80]</code>。
       </div>
     </div>
   </section>
 
-  <section class="slide dense" data-g="4" data-t="排序：演示">
+<section class="slide dense" data-g="4" data-t="排序：演示">
     <div class="s-title">选择法排序的每一步</div>
     <div class="s-body">
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>] = {<span class="str">"red"</span>, <span class="str">"yellow"</span>, <span class="str">"blue"</span>, <span class="str">"green"</span>, <span class="str">"white"</span>};
-<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) { <span class="cmt">/* 每轮定一位 */</span> }</pre>
-      <div class="demo" data-demo="strsort" data-hint="点击“下一步”，观察每一轮选出最小字符串并交换。" style="margin-top:8px;">
+      <style>
+        .slide[data-t="排序：演示"] .demo{margin-top:6px;}
+        .slide[data-t="排序：演示"] .ar-row{grid-template-columns:repeat(5,176px);gap:10px;justify-content:center;}
+        .slide[data-t="排序：演示"] .ar-row .ac{height:92px;font-size:34px;border-width:2px;}
+        .slide[data-t="排序：演示"] .ar-row .ar-tag{font-size:24px;}
+        .slide[data-t="排序：演示"] .ar-row + .ar-row{margin-top:2px;}
+        .slide[data-t="排序：演示"] .demo-note{min-height:64px;font-size:27px;}
+        .slide[data-t="排序：演示"] .ar-mark{display:grid;grid-template-columns:repeat(5,176px);gap:10px;justify-content:center;margin-bottom:6px;}
+        .slide[data-t="排序：演示"] .ar-mark > div{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;}
+        .slide[data-t="排序：演示"] .mk{display:inline-block;font-family:Consolas,"Courier New",monospace;font-size:23px;font-weight:800;line-height:1;padding:4px 11px;border-radius:9px;border:2px solid;}
+        .slide[data-t="排序：演示"] .mk.vi{color:#124f83;border-color:#4a97d4;background:#e8f2fb;}
+        .slide[data-t="排序：演示"] .mk.vj{color:#0f7a72;border-color:#2fb3a6;background:#e6f7f5;}
+        .slide[data-t="排序：演示"] .mk.vt{color:#b35c00;border-color:#e8720c;background:#fff3e0;}
+      </style>
+<pre class="code" style="margin-top:0;"><span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>] = {<span class="str">"red"</span>, <span class="str">"yellow"</span>, <span class="str">"blue"</span>, <span class="str">"green"</span>, <span class="str">"white"</span>};</pre>
+      <div class="demo" data-demo="strsort" data-hint="点击“下一步”，每轮先比较、再交换；绿格是已经排好的位置。">
         <div class="demo-head">
-          <div class="demo-title">red yellow blue green white</div>
+          <div class="demo-title">第 0 轮：从 5 个里选出最小的</div>
           <div class="demo-prog"></div>
         </div>
-        <div class="ar" style="margin-top:4px;">
-          <div class="ar-row" style="grid-template-columns:repeat(5,190px);gap:8px;justify-content:center;">
-            <div class="ac">red</div><div class="ac">yellow</div><div class="ac">blue</div><div class="ac">green</div><div class="ac">white</div>
-          </div>
+        <div class="ar">
+          <div class="ar-mark"><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="ar-row"><div class="ac">red</div><div class="ac">yellow</div><div class="ac">blue</div><div class="ac">green</div><div class="ac">white</div></div>
+          <div class="ar-row"><div class="ar-tag">0</div><div class="ar-tag">1</div><div class="ar-tag">2</div><div class="ar-tag">3</div><div class="ar-tag">4</div></div>
         </div>
-        <div class="demo-note" style="min-height:70px;"></div>
+        <div class="demo-note"></div>
         <div class="demo-ctl">
           <button class="demo-btn" data-act="next">下一步</button>
+          <button class="demo-btn ghost" data-act="prev">上一步</button>
           <button class="demo-btn ghost" data-act="reset">重置</button>
         </div>
+      </div>
+      <div class="box tip tight">
+        <span class="label">比较与交换分两步看</span>
+        内层循环只负责找最小值的位置 <code class="inline">t</code>，内层结束后才决定要不要交换。所以每一轮都拆成「比较」和「交换」两步。
       </div>
     </div>
   </section>
@@ -1225,20 +1762,53 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide dense" data-g="4" data-t="排序：完整程序">
     <div class="s-title">综合案例：完整程序</div>
     <div class="s-body">
-      <p>问题：读入五个用空格分隔的单词（如 red yellow blue green white），按字典序由小到大逐行输出，结果为 blue green red white yellow。每个单词不超过 79 个字符。</p>
-<pre class="code" style="margin-top:0;"><span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>] = {<span class="str">""</span>}, tem[<span class="num">80</span>] = <span class="str">""</span>;
+      <style>
+        .slide[data-t="排序：完整程序"] .lead{font-size:25px;line-height:1.48;color:#3b4d5e;margin:0 0 9px;}
+        .slide[data-t="排序：完整程序"] .two{grid-template-columns:1.2fr 1fr;gap:22px;align-items:stretch;margin-top:0;}
+        .slide[data-t="排序：完整程序"] pre.code{font-size:21px;line-height:1.4;padding:13px 18px;margin:0;}
+        .slide[data-t="排序：完整程序"] .side{display:flex;flex-direction:column;justify-content:center;gap:14px;}
+        .slide[data-t="排序：完整程序"] .side .box{font-size:23px;line-height:1.56;padding:14px 18px;margin:0;}
+        .slide[data-t="排序：完整程序"] .side .box code.inline{font-size:21px;}
+        .slide[data-t="排序：完整程序"] .side .box .label{font-size:20px;padding:2px 10px;}
+      </style>
+      <p class="lead">在同一行输入五个用空格分隔的单词（如 red yellow blue green white），按字典序逐行输出。</p>
+      <div class="two">
+        <div>
+<pre class="code"><span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>], tem[<span class="num">80</span>];               <span class="cmt">/* 与一行同样大 */</span>
 <span class="kw">int</span> i, j, t;
-<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) <span class="kw">scanf</span>(<span class="str">"%s"</span>, str[i]);
-<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {
+
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)                 <span class="cmt">/* 读入五个词 */</span>
+    <span class="kw">scanf</span>(<span class="str">"%s"</span>, str[i]);
+
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">4</span>; i++) {               <span class="cmt">/* 每轮定一位 */</span>
     t = i;
-    <span class="kw">for</span> (j = i + <span class="num">1</span>; j &lt; <span class="num">5</span>; j++)
-        <span class="kw">if</span> (<span class="kw">strcmp</span>(str[t], str[j]) &gt; <span class="num">0</span>) t = j;
-    <span class="kw">if</span> (t != i) { <span class="kw">strcpy</span>(tem, str[i]); <span class="kw">strcpy</span>(str[i], str[t]); <span class="kw">strcpy</span>(str[t], tem); }
+    <span class="kw">for</span> (j = i + <span class="num">1</span>; j &lt; <span class="num">5</span>; j++)         <span class="cmt">/* 找最小的 */</span>
+        <span class="kw">if</span> (<span class="kw">strcmp</span>(str[t], str[j]) &gt; <span class="num">0</span>)
+            t = j;
+    <span class="kw">if</span> (t != i) {                       <span class="cmt">/* 换整行 */</span>
+        <span class="kw">strcpy</span>(tem, str[i]);
+        <span class="kw">strcpy</span>(str[i], str[t]);
+        <span class="kw">strcpy</span>(str[t], tem);
+    }
 }
-<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) <span class="kw">puts</span>(str[i]);</pre>
-      <div class="box tip tight">
-        <span class="label">列大小 80 的含义</span>
-        每个字符串最多 79 个有效字符，第 80 个单元放 <code class="inline">'\0'</code>。题目保证输入长度小于 80，不会越界。这与一维数组「容量与实际个数分离」是同一条原则。
+
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)                 <span class="cmt">/* 一行一个词 */</span>
+    <span class="kw">puts</span>(str[i]);</pre>
+        </div>
+        <div class="side">
+          <div class="box key tight">
+            <span class="label">交换整行为什么用 strcpy</span>
+            <b><code class="inline">str[i] = str[t];</code> 编译不过。</b>数组名是地址常量，不能被赋值。整行搬移只能逐字节复制，<code class="inline">strcpy</code> 做的就是这件事；临时量也得声明成同样大小的数组 <code class="inline">char tem[80]</code>。
+          </div>
+          <div class="box tip tight">
+            <span class="label">第二维为什么写 80</span>
+            早期终端一行 80 列，教材沿用了这个数。题目给「不超过 79 个字符」，加 1 个 <code class="inline">'\0'</code> 正好 80 格。五个词各占一行，行与行在内存里首尾相接。
+          </div>
+          <div class="box warn tight">
+            <span class="label">为什么不用 gets / fgets</span>
+            要按空白分出五个词。<code class="inline">gets</code> 读整行且已从标准移除；<code class="inline">fgets</code> 把空格一起读进来，还得再拆。<code class="inline">%s</code> 一次读一个词，正好对上循环。
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1246,17 +1816,22 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
   <section class="slide dense" data-g="4" data-t="传参：字符串排序">
     <div class="s-title">字符数组作函数参数</div>
     <div class="s-body">
+      <style>
+        .slide[data-t="传参：字符串排序"] .two.wide{gap:26px;align-items:start;}
+        .slide[data-t="传参：字符串排序"] pre.code{font-size:22px;line-height:1.44;padding:12px 16px;}
+        .slide[data-t="传参：字符串排序"] .box{font-size:21px;line-height:1.52;padding:12px 18px;margin-top:0 !important;}
+      </style>
       <div class="two wide" style="align-items:start;">
         <div>
-<pre class="code" style="margin-top:0;"><span class="kw">void</span> sortStrings(<span class="kw">char</span> s[][<span class="num">80</span>], <span class="kw">int</span> n) {
+<pre class="code" style="margin-top:0;"><span class="kw">void</span> sortStrings(<span class="kw">char</span> s[][<span class="num">80</span>], <span class="kw">int</span> n) {  <span class="cmt">/* n 是行数 */</span>
     <span class="kw">int</span> i, j, t;
-    <span class="kw">char</span> tem[<span class="num">80</span>];
-    <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {
-        t = i;
+    <span class="kw">char</span> tem[<span class="num">80</span>];                        <span class="cmt">/* 临时行 */</span>
+    <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {        <span class="cmt">/* n-1 轮 */</span>
+        t = i;                           <span class="cmt">/* 假定最小 */</span>
         <span class="kw">for</span> (j = i + <span class="num">1</span>; j &lt; n; j++)
             <span class="kw">if</span> (<span class="kw">strcmp</span>(s[t], s[j]) &gt; <span class="num">0</span>)
-                t = j;
-        <span class="kw">if</span> (t != i) {
+                t = j;                   <span class="cmt">/* 记下更小 */</span>
+        <span class="kw">if</span> (t != i) {                    <span class="cmt">/* 整行交换 */</span>
             <span class="kw">strcpy</span>(tem, s[i]);
             <span class="kw">strcpy</span>(s[i], s[t]);
             <span class="kw">strcpy</span>(s[t], tem);
@@ -1266,18 +1841,19 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
         </div>
         <div>
 <pre class="code" style="margin-top:0;"><span class="kw">int</span> main(<span class="kw">void</span>) {
-    <span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>];
+    <span class="kw">char</span> str[<span class="num">5</span>][<span class="num">80</span>];             <span class="cmt">/* 5 行 */</span>
     <span class="kw">int</span> i;
     <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)
-        <span class="kw">scanf</span>(<span class="str">"%s"</span>, str[i]);
-    sortStrings(str, <span class="num">5</span>);
+        <span class="kw">scanf</span>(<span class="str">"%s"</span>, str[i]);     <span class="cmt">/* 一个词 */</span>
+    sortStrings(str, <span class="num">5</span>);         <span class="cmt">/* 首地址 */</span>
     <span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)
-        <span class="kw">puts</span>(str[i]);
+        <span class="kw">puts</span>(str[i]);            <span class="cmt">/* 一行一个 */</span>
     <span class="kw">return</span> <span class="num">0</span>;
 }</pre>
-          <div class="box key tight" style="margin-top:4px;">
-            <span class="label">形参与实参</span>
-            形参 <code class="inline">char s[][80]</code>：第二维必须写 80，编译器据此算每行步长。调用 <code class="inline">sortStrings(str, 5)</code> 传的是 <code class="inline">str</code> 的首地址，函数内的 <code class="inline">strcpy</code> 直接改变实参；行数 <code class="inline">n</code> 另传。
+          <div class="box key" style="margin-top:14px;">
+            <span class="label">第二维为什么必须写 80</span>
+            <div><b>因为这 80 是从实参搬过来的。</b>形参只有首地址，只能靠同一个 80 算每行起点：<code class="inline">s[i]</code> = 首地址 + <code class="inline">i × 80</code>。写成别的数就与实参错位，省略则步长未知、编译报错。</div>
+            <div style="margin-top:6px;"><b>第一维 5 可以省。</b>形参里第一维的数值被编译器忽略，写 5 与不写等价；行数查不出来，必须另传 <code class="inline">n</code>。400 字节由实参的定义决定，函数里 <code class="inline">sizeof(s)</code> 只有 8。</div>
           </div>
         </div>
       </div>
@@ -1347,6 +1923,7 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
 
   <section class="slide end" data-g="收尾">
     <div class="end-inner">
+      <h2>谢　谢</h2>
       <p>'\0' 是字符序列与字符串的分界。</p>
     </div>
   </section>
@@ -1443,11 +2020,11 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
     if (!root) return;
     var cells = root.querySelectorAll('.ac');
     var steps = [
-      { vals:['T'], note:'读入 T，存入 name[0]，i 变为 1。' },
-      { vals:['T','o'], note:'读入 o，存入 name[1]。' },
-      { vals:['T','o','m'], note:'读入 m，存入 name[2]。' },
+      { vals:['T'], note:'读入 T，存入 s[0]，i 变为 1。' },
+      { vals:['T','o'], note:'读入 o，存入 s[1]。' },
+      { vals:['T','o','m'], note:'读入 m，存入 s[2]。' },
       { vals:['T','o','m'], note:'读到回车，不等于 \\n 的条件为假，循环结束，i 为 3。' },
-      { vals:['T','o','m','\\0'], note:'执行 name[i] = \'\\0\'，在第 3 格补上结束符，数组成为字符串。' }
+      { vals:['T','o','m','\\0'], note:'执行 s[i] = \'\\0\'，在第 3 格补上结束符，数组成为字符串；第 4 至 7 格没有赋值，仍是随机值。' }
     ];
     bind(root, steps, function (s) {
       var v = s ? s.vals : [];
@@ -1460,39 +2037,37 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
     });
   })();
 
-  /* ---------- fgets：短行留换行 + 长行截断 ---------- */
+  /* ---------- fgets：短于、正好、长于三种长度 ---------- */
   (function () {
     var root = document.querySelector('[data-demo="fgets"]');
     if (!root) return;
     var cells = root.querySelectorAll('.ac');
-    var short = ['H','e','l','l','o'];
-    var src = ['I','·','a','m','·','a','·','s','t','u','d'];
+    function fill(arr, extra) {
+      var v = arr.slice();
+      while (v.length < 15) v.push('·');
+      if (extra) v[extra[0]] = extra[1];
+      return v;
+    }
+    var sh = ['H','e','l','l','o'];
+    var ex = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n'];
+    var lg = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n'];
     var steps = [
-      { mode:'short', n:5, note:'短行 Hello↵：先读入 5 个字符 H、e、l、l、o。' },
-      { mode:'short', n:5, nl:true, note:'遇到回车，fgets 把换行符 \\n 也存进第 5 格，不作替换。' },
-      { mode:'short', n:5, nl:true, end:true, note:'第 6 格补 \\0。字符串内容是 Hello\\n，换行符是串内有效字符。' },
-      { mode:'long', n:5, note:'再看长行：先读入前 5 个字符 I、空格、a、m、空格，圆点表示空格。' },
-      { mode:'long', n:11, note:'继续读到 11 个字符，尚未遇到换行。' },
-      { mode:'long', n:11, end:true, note:'已达上限 11，第 12 格写入 \\0；换行符和剩余字符仍留在输入流。' }
+      { v: fill(sh), hot: [0,1,2,3,4], note: '情况一：输入 Hello↵，5 个字符短于 14。先读入 H、e、l、l、o。' },
+      { v: fill(sh, [5,'\\n']), hot: [5], note: '遇到回车，fgets 把换行符也存进第 5 格，不与结束符替换。' },
+      { v: fill(sh.concat(['\\n']), [6,'\\0']), hot: [5,6], note: '第 6 格补 \\0，第 5 格的换行符留在原处。串内实际是 Hello\\n，换行符被算作有效字符。' },
+      { v: fill(ex), hot: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], note: '情况二：输入 14 个字符 abcdefghijklmn↵，正好等于 n−1。14 格被填满。' },
+      { v: fill(ex, [14,'\\0']), hot: [14], note: '第 15 格写 \\0，数组正好装满；换行符留在输入流，没有进数组。' },
+      { v: fill(lg), hot: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], note: '情况三：输入 17 个字符 abcdefghijklmnopq↵，长于 n−1。' },
+      { v: fill(lg, [14,'\\0']), hot: [14], note: '只读前 14 个，第 15 格写 \\0；opq 与换行留在输入流，等下一次读入。' }
     ];
     bind(root, steps, function (s) {
-      var n = s ? s.n : 0;
-      var isShort = s && s.mode === 'short';
+      var v = s ? s.v : [];
+      var hot = s ? s.hot : [];
       for (var i = 0; i < cells.length; i++) {
-        var v = '·';
-        if (isShort) {
-          if (i < n) v = short[i];
-          else if (s.nl && i === 5) v = '\\n';
-          else if (s.end && i === 6) v = '\\0';
-        } else {
-          if (i < n) v = src[i];
-          else if (s && s.end && i === 11) v = '\\0';
-        }
-        cells[i].textContent = v;
-        var hotNl = isShort && s.nl && i === 5;
-        var hotEnd = s && s.end && ((isShort && i === 6) || (!isShort && i === 11));
-        cells[i].style.background = hotNl ? '#fff3e0' : (hotEnd ? '#eaf7ef' : '');
-        cells[i].style.borderColor = hotNl ? '#e8720c' : (hotEnd ? '#2e8b57' : '');
+        cells[i].textContent = v[i] || '·';
+        var isHot = hot.indexOf(i) >= 0;
+        cells[i].style.background = isHot ? '#fff3e0' : '';
+        cells[i].style.borderColor = isHot ? '#e8720c' : '';
       }
     });
   })();
@@ -1529,9 +2104,9 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
     if (!root) return;
     var cells = root.querySelectorAll('.ac');
     var steps = [
-      { k:'pLen', note:'p 的有效字符是 h e l l o ! 共 6 个，strlen(p) 为 6。' },
-      { k:'qSize', note:'q 声明了 10 个单元，sizeof(q) 为 10，与里面放了几个字符无关。' },
-      { k:'qLen', note:'q 的第 6 格是 \\0，strlen(q) 也是 6。两串内容相同，strlen 结果相同。' }
+      { k:'pLen', note:'s1 的有效字符是 h e l l o ! 共 6 个，strlen(s1) 为 6。' },
+      { k:'qSize', note:'s2 声明了 10 个单元，sizeof(s2) 为 10，与里面放了几个字符无关。' },
+      { k:'qLen', note:'s2 的第 6 格是 \\0，strlen(s2) 也是 6。两串内容相同，strlen 结果相同。' }
     ];
     bind(root, steps, function (s) {
       for (var i = 0; i < cells.length; i++) {
@@ -1548,33 +2123,103 @@ s[<span class="kw">strcspn</span>(s, <span class="str">"\n"</span>)] = <span cla
     });
   })();
 
+  /* ---------- strcat：逐字符接到 str1 末尾 ---------- */
+  (function () {
+    var root = document.querySelector('[data-demo="strcat"]');
+    if (!root) return;
+    var cells = root.querySelectorAll('.ac');
+    var b1 = ['W','o','r','l','d','\\0','·','·','·','·','·','·'];
+    var b2 = ['SP','C','u','p','\\0','·'];
+    function s1(a, b) { var r = b1.slice(); for (var k in a) r[k] = a[k]; return r; }
+    var steps = [
+      { v: s1({}, {}), hot: [5], note: '先找到 str1 末尾的 \\0，位置在下标 5，连接就从这一格开始。' },
+      { v: s1({5:'SP'}), hot: [5], note: 'str2[0] 是空格，写进下标 5，原来的 \\0 被覆盖。' },
+      { v: s1({5:'SP',6:'C'}), hot: [6], note: 'str2[1] 的 C 写进下标 6。' },
+      { v: s1({5:'SP',6:'C',7:'u'}), hot: [7], note: 'str2[2] 的 u 写进下标 7。' },
+      { v: s1({5:'SP',6:'C',7:'u',8:'p'}), hot: [8], note: 'str2[3] 的 p 写进下标 8，str2 的四个有效字符抄完。' },
+      { v: s1({5:'SP',6:'C',7:'u',8:'p',9:'\\0'}), hot: [9], note: 'str2 的 \\0 也一并复制到下标 9，str1 变成 World Cup。' },
+      { v: s1({5:'SP',6:'C',7:'u',8:'p',9:'\\0'}), hot: [], note: 'str2 一个字符都没有动，所以它的颜色也保持不变；strcat 只修改第一个数组。' }
+    ];
+    bind(root, steps, function (s) {
+      var v = s ? s.v : b1;
+      var h1 = s ? s.hot : [];
+      for (var i = 0; i < 12; i++) {
+        cells[i].textContent = v[i];
+        var on = h1.indexOf(i) >= 0;
+        var sp = v[i] === 'SP';
+        cells[i].style.background = on ? '#fff3e0' : (sp ? '#eef8f1' : '');
+        cells[i].style.borderColor = on ? '#e8720c' : (sp ? '#a9dfbf' : '');
+        cells[i].style.color = sp ? '#2e8b57' : '';
+      }
+      for (var j = 0; j < 6; j++) {
+        var el = cells[12 + j];
+        el.textContent = b2[j];
+        var sp2 = b2[j] === 'SP';
+        el.style.background = sp2 ? '#eef8f1' : '';
+        el.style.borderColor = sp2 ? '#a9dfbf' : '';
+        el.style.color = sp2 ? '#2e8b57' : '';
+      }
+    });
+  })();
+
   /* ---------- 五个字符串选择排序 ---------- */
   (function () {
     var root = document.querySelector('[data-demo="strsort"]');
     if (!root) return;
     var cells = root.querySelectorAll('.ac');
+    var tags = root.querySelectorAll('.ar-tag');
+    var init = ['red', 'yellow', 'blue', 'green', 'white'];
     var steps = [
-      { v:['blue','yellow','red','green','white'], p:[0,2],
-        note:'第 0 轮：最小的是 blue，与第 0 个 red 交换。' },
-      { v:['blue','green','red','yellow','white'], p:[1,3],
-        note:'第 1 轮：余下最小的是 green，与第 1 个 yellow 交换。' },
-      { v:['blue','green','red','yellow','white'], p:[2],
-        note:'第 2 轮：red 已经最小，t 等于 i，不交换。' },
-      { v:['blue','green','red','white','yellow'], p:[3,4],
-        note:'第 3 轮：white 小于 yellow，交换后排序完成。' }
+      { v: init.slice(), i: 0, j: 4, t: 2, cur: 4, done: [],
+        title: '第 0 轮：比较', note: 't 先记为 0（red）。j 从 1 走到 4：yellow 不小于 red；到 blue 时更小，t 改为 2，之后没有再变。' },
+      { v: ['blue', 'yellow', 'red', 'green', 'white'], i: 0, t: 2, swap: [0, 2], done: [0],
+        title: '第 0 轮：交换', note: '四个都看完，最小的 blue 在下标 2，与第 0 个 red 交换。第 0 位排好。' },
+      { v: ['blue', 'yellow', 'red', 'green', 'white'], i: 1, j: 4, t: 3, cur: 4, done: [0],
+        title: '第 1 轮：比较', note: 't 先记为 1（yellow），读到 green 时更小，t 改为 3，后两个都没它小。' },
+      { v: ['blue', 'green', 'red', 'yellow', 'white'], i: 1, t: 3, swap: [1, 3], done: [0, 1],
+        title: '第 1 轮：交换', note: 'green 与下标 1 的 yellow 交换。前两位已排好。' },
+      { v: ['blue', 'green', 'red', 'yellow', 'white'], i: 2, j: 4, t: 2, cur: 4, done: [0, 1],
+        title: '第 2 轮：比较', note: 'red 与 yellow、white 比较，red 仍最小，t 还是 2。' },
+      { v: ['blue', 'green', 'red', 'yellow', 'white'], i: 2, t: 2, done: [0, 1, 2], noSwap: true,
+        title: '第 2 轮：不交换', note: 't 等于 i，说明这一位已经最小，跳过交换。' },
+      { v: ['blue', 'green', 'red', 'yellow', 'white'], i: 3, j: 4, t: 4, cur: 4, done: [0, 1, 2],
+        title: '第 3 轮：比较', note: '只剩 3、4 两格：t 记为 3（yellow），与 white 比较后更小的是 white，t 改为 4。' },
+      { v: ['blue', 'green', 'red', 'white', 'yellow'], i: 3, t: 4, swap: [3, 4], done: [0, 1, 2, 3, 4],
+        title: '第 3 轮：交换', note: '交换最后两位，五个字符串按字典序排好：blue green red white yellow。' }
     ];
+    var titleEl = root.querySelector('.demo-title');
+    var marks = root.querySelectorAll('.ar-mark > div');
     bind(root, steps, function (s) {
-      var init = ['red','yellow','blue','green','white'];
       var v = s ? s.v : init;
+      var done = s ? s.done : [];
+      var pi = (s && s.i !== undefined) ? s.i : (s ? -1 : 0);
+      var pj = (s && s.j !== undefined) ? s.j : -1;
+      var pt = (s && s.t !== undefined) ? s.t : -1;
+      for (var m = 0; m < marks.length; m++) marks[m].innerHTML = '';
+      if (pi >= 0 && marks[pi]) marks[pi].innerHTML += '<span class="mk vi">i=' + pi + '</span>';
+      if (pt >= 0 && marks[pt]) marks[pt].innerHTML += '<span class="mk vt">t=' + pt + '</span>';
+      if (pj >= 0 && marks[pj]) marks[pj].innerHTML += '<span class="mk vj">j=' + pj + '</span>';
+      for (var k = 0; k < tags.length; k++) {
+        var c = '', w = '';
+        if (k === pt) { c = '#b35c00'; w = '800'; }
+        else if (k === pi) { c = '#1a6fb5'; w = '800'; }
+        else if (k === pj) { c = '#0f7a72'; w = '800'; }
+        tags[k].style.color = c;
+        tags[k].style.fontWeight = w;
+      }
       for (var i = 0; i < cells.length; i++) {
         cells[i].textContent = v[i];
-        var hot = s && s.p.indexOf(i) >= 0;
-        cells[i].style.background = hot ? '#fff3e0' : '';
-        cells[i].style.borderColor = hot ? '#e8720c' : '';
+        var isT = s && s.t !== undefined && i === s.t;
+        var isCur = s && s.cur !== undefined && i === s.cur;
+        var isSw = s && s.swap && s.swap.indexOf(i) >= 0;
+        var isDone = done.indexOf(i) >= 0;
+        cells[i].style.background = isDone ? '#eaf7ef' : (isT || isSw ? '#fff3e0' : (isCur ? '#e8f2fb' : ''));
+        cells[i].style.borderColor = isDone ? '#2e8b57' : ((isT || isSw) ? '#e8720c' : (isCur ? '#4a97d4' : ''));
+        cells[i].style.color = isDone ? '#1e6b42' : '';
       }
+      if (titleEl) titleEl.textContent = s ? s.title : '第 0 轮：从 5 个里选出最小的';
     });
   })();
-
 })();
 
 </script>
