@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C 程序设计基础 · 第 6 章（一）指针的基本用法</title>
+<style>
+
+  :root{
+    --fs-title: 48px;
+    --fs-body:  32px;
+    --fs-other: 30px;
+    --fs-list:  30px;
+    --blue-900:#0a3d63;
+    --blue-700:#124f83;
+    --blue-600:#1a6fb5;
+    --blue-400:#4a97d4;
+    --blue-100:#e8f2fb;
+    --orange:#e8720c;
+    --orange-soft:#fdf1e4;
+    --green:#2e8b57;
+    --green-soft:#eaf7ef;
+    --purple:#8e44ad;
+    --purple-soft:#f5ecfa;
+    --red:#c0392b;
+    --red-soft:#fdeceb;
+    --ink:#1d2b36;
+    --muted:#4d6376;
+    --line:#d6e2ee;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+  html,body{
+    height:100%;overflow:hidden;background:var(--blue-900);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  #stage{
+    position:fixed;left:50%;top:50%;
+    width:1600px;height:900px;
+    transform:translate(-50%,-50%) scale(var(--s,1));
+    transform-origin:center center;
+    background:#fff;overflow:hidden;
+    transition:opacity .22s ease;
+  }
+  body.blackout #stage{opacity:0;}
+
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;
+    padding:30px 64px 60px;
+    background:linear-gradient(180deg,#ffffff 0%,#f4faff 100%);
+  }
+  .slide.active{display:flex;animation:fadeUp .26s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  @keyframes itemIn{
+    from{opacity:0;transform:translateY(18px);}
+    to{opacity:1;transform:none;}
+  }
+  .slide.active .s-title{animation:itemIn .42s ease both;}
+  .slide.active .s-body > *{animation:itemIn .42s ease both;}
+  .slide.active .s-body > *:nth-child(1){animation-delay:.08s;}
+  .slide.active .s-body > *:nth-child(2){animation-delay:.16s;}
+  .slide.active .s-body > *:nth-child(3){animation-delay:.24s;}
+  .slide.active .s-body > *:nth-child(4){animation-delay:.32s;}
+  .slide.active .s-body > *:nth-child(5){animation-delay:.40s;}
+  .slide.active .s-body > *:nth-child(6){animation-delay:.48s;}
+
+  .slide.cover.active .s-title,
+  .slide.cover.active .s-body > *,
+  .slide.end.active .s-title,
+  .slide.end.active .s-body > *{animation:none;}
+
+  .slide::after{
+    content:"";position:absolute;right:-90px;bottom:-90px;
+    width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(26,111,181,.10) 0%,rgba(26,111,181,0) 70%);
+    pointer-events:none;
+  }
+
+  .s-title{
+    flex:0 0 auto;align-self:flex-start;
+    background:linear-gradient(135deg,#1a6fb5 0%,#124f83 100%);
+    color:#fff;font-size:48px;font-weight:700;
+    letter-spacing:1.5px;line-height:1.15;
+    padding:14px 30px 14px 24px;
+    border-left:10px solid var(--orange);
+    border-radius:0 12px 12px 0;
+    margin-bottom:18px;
+    box-shadow:0 6px 16px rgba(18,79,131,.18);
+  }
+  .s-title .act{
+    display:inline-block;vertical-align:8px;
+    font-size:22px;font-weight:600;letter-spacing:1px;line-height:1;
+    color:#ffd9b3;border:1px solid rgba(255,217,179,.55);
+    border-radius:999px;padding:8px 16px;margin-left:22px;
+  }
+  .s-sub{
+    font-size:var(--fs-body);font-weight:700;color:var(--blue-700);
+    border-left:7px solid var(--orange);
+    padding:2px 0 2px 14px;margin:14px 0 10px;
+  }
+  .s-sub:first-child{margin-top:0;}
+  .s-sub.blue{border-left-color:var(--blue-600);}
+
+  .s-body{
+    flex:1 1 auto;min-height:0;overflow:hidden;
+    font-size:32px;line-height:1.5;color:var(--ink);
+  }
+  .s-body p{margin:8px 0;}
+  .s-body p:first-child{margin-top:0;}
+  .s-body ul,.s-body ol{padding-left:1.5em;margin:8px 0;}
+  .s-body li{margin:4px 0;}
+  .s-body ul>li::marker{color:var(--blue-600);}
+  .s-body ol>li::marker{color:var(--orange);font-weight:800;}
+  b,strong{color:var(--blue-700);}
+
+  table.tb{
+    width:100%;border-collapse:separate;border-spacing:0;
+    font-size:var(--fs-other);line-height:1.45;margin:6px 0;
+    border-radius:12px;overflow:hidden;
+    box-shadow:0 4px 14px rgba(18,79,131,.08);
+  }
+  table.tb thead th{
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    color:#fff;font-weight:600;font-size:var(--fs-other);
+    padding:12px 18px;text-align:left;
+  }
+  table.tb td,table.tb tbody th{
+    padding:11px 18px;background:#fff;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.tb tbody tr:last-child td,
+  table.tb tbody tr:last-child th{border-bottom:none;}
+  table.tb tbody th{
+    background:#eaf3fb;color:var(--blue-700);
+    font-weight:600;text-align:left;white-space:nowrap;
+  }
+  table.tb tbody tr:nth-child(even) td{background:#f7fafd;}
+  table.tb.sep2 thead th:nth-child(2),
+  table.tb.sep2 tbody td:nth-child(2){
+    border-right:1px solid var(--line);
+    padding-right:28px;
+  }
+  .c-red{color:var(--red);font-weight:600;}
+  .c-green{color:var(--green);font-weight:700;}
+  .c-blue{color:var(--blue-600);font-weight:700;}
+
+  .box{
+    border-left:7px solid var(--blue-600);
+    background:var(--blue-100);
+    border-radius:0 10px 10px 0;
+    padding:16px 28px;margin:10px 0;
+    font-size:32px;line-height:1.65;
+  }
+  .box .label{
+    display:inline-block;font-weight:800;color:var(--blue-700);
+    margin-right:8px;
+  }
+  .box.tip{border-left-color:var(--green);background:var(--green-soft);}
+  .box.tip .label{color:var(--green);}
+  .box.warn{border-left-color:var(--orange);background:var(--orange-soft);}
+  .box.warn .label{color:#b95a05;}
+  .box.key{border-left-color:var(--purple);background:var(--purple-soft);}
+  .box.key .label{color:var(--purple);}
+  .box.red{border-left-color:var(--red);background:var(--red-soft);}
+  .box.red .label{color:var(--red);}
+  .box.tight{padding:9px 26px;line-height:1.55;}
+
+  pre.code{
+    background:#0d2b45;color:#d8e9f5;
+    border-left:6px solid var(--orange);
+    border-radius:0 12px 12px 0;
+    padding:12px 20px;margin:8px 0;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;line-height:1.40;
+    white-space:pre;overflow:hidden;
+    box-shadow:0 8px 22px rgba(13,43,69,.22);
+  }
+  /* 代码密集页：进一步收紧一档，仍不低于 28px */
+  .dense pre.code{font-size:30px;line-height:1.32;padding:8px 16px;margin:6px 0;}
+  .dense .out{font-size:27px;line-height:1.42;padding:8px 18px;margin:6px 0;}
+  .dense .box{font-size:29px;line-height:1.48;padding:9px 22px;margin:7px 0;}
+  .dense table.tb{font-size:28px;}
+  .dense table.tb td,.dense table.tb tbody th,.dense table.tb thead th{padding:7px 14px;}
+  .dense table.tb.slim td,.dense table.tb.slim tbody th,.dense table.tb.slim thead th{padding:5px 13px;}
+  pre.code .kw{color:#6ec1ff;}
+  pre.code .str{color:#ffc17a;}
+  pre.code .cmt{color:#7fa5c0;font-style:italic;}
+  pre.code .num{color:#ff9d6b;}
+
+  code.inline{
+    font-family:Consolas,"Courier New",monospace;
+    background:var(--blue-100);color:#c0392b;
+    padding:1px 7px;font-size:30px;border-radius:5px;
+    white-space:nowrap;
+  }
+  .card p code.inline{white-space:normal;}
+
+  .out{
+    background:#0d2b45;color:#bfe4ff;
+    border-left:6px solid var(--blue-400);
+    border-radius:0 12px 12px 0;
+    padding:12px 22px;margin:8px 0;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;line-height:1.5;white-space:pre;
+  }
+
+  .steps{display:flex;gap:10px;align-items:stretch;}
+  .step{
+    flex:1;background:#fff;border:1px solid var(--line);
+    border-top:7px solid var(--blue-600);
+    border-radius:0 0 14px 14px;
+    padding:14px 12px;text-align:center;
+    box-shadow:0 6px 16px rgba(18,79,131,.08);
+  }
+  .step.orange{border-top-color:var(--orange);}
+  .step.green{border-top-color:var(--green);}
+  .step.purple{border-top-color:var(--purple);}
+  .step .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(135deg,var(--orange),#c55807);
+    color:#fff;font-size:30px;font-weight:700;margin-bottom:8px;
+  }
+  .step .t{font-size:30px;font-weight:700;color:var(--blue-700);line-height:1.2;}
+  .step .d{font-size:30px;color:var(--muted);margin-top:6px;line-height:1.35;}
+
+  .steps-vertical{display:flex;flex-direction:column;align-items:stretch;gap:0;}
+  .steps-vertical .step{
+    flex:0 0 auto;padding:18px 24px;text-align:left;
+    border-radius:0 14px 14px 0;border-top:none;
+    border-left:7px solid var(--blue-600);
+  }
+  .steps-vertical .step.orange{border-left-color:var(--orange);border-top:none;}
+  .steps-vertical .step.green{border-left-color:var(--green);border-top:none;}
+  .steps-vertical.tight .step{padding:11px 24px;}
+  .steps-vertical.tight .step-head{margin-bottom:4px;}
+  .steps-vertical.tight .step .d{line-height:1.32;}
+  .steps-vertical .step-head{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+  .steps-vertical .step .n{margin-bottom:0;flex:0 0 auto;}
+  .steps-vertical .step .t{font-size:30px;font-weight:700;color:var(--blue-700);line-height:1.2;text-align:left;}
+  .steps-vertical .step.orange .t{color:#b95a05;}
+  .steps-vertical .step.green .t{color:var(--green);}
+  .steps-vertical .step .d{font-size:30px;color:var(--muted);line-height:1.4;text-align:left;margin-top:0;}
+  .arrow-down{
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;font-weight:700;color:var(--orange);line-height:1;padding:2px 0;
+  }
+  .arrow{
+    display:flex;align-items:center;justify-content:center;
+    color:var(--orange);font-size:32px;font-weight:700;
+  }
+
+  .grid{display:grid;gap:26px 14px;}
+  .grid.c2{grid-template-columns:1fr 1fr;}
+  .grid.c3{grid-template-columns:repeat(3,1fr);}
+  .card{
+    background:#fff;border:1px solid var(--line);
+    border-top:7px solid var(--blue-600);
+    border-radius:0 0 16px 16px;
+    padding:22px 28px;
+    box-shadow:0 6px 16px rgba(18,79,131,.08);
+  }
+  .card.orange{border-top-color:var(--orange);}
+  .card.green{border-top-color:var(--green);}
+  .card.purple{border-top-color:var(--purple);}
+  .card.red{border-top-color:var(--red);}
+  .card h4{
+    font-size:32px;color:var(--blue-700);
+    margin-bottom:8px;display:flex;align-items:center;gap:10px;line-height:1.2;
+  }
+  .card.orange h4{color:#b95a05;}
+  .card.green h4{color:var(--green);}
+  .card.purple h4{color:var(--purple);}
+  .card.red h4{color:var(--red);}
+  .card p{font-size:30px;color:var(--muted);line-height:1.6;margin:0;}
+  .card .ico{font-size:30px;line-height:1;}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+  .two.wide{grid-template-columns:1.15fr 1fr;}
+  .two.narrow{grid-template-columns:0.82fr 1.18fr;}
+  .two.narrow2{grid-template-columns:0.78fr 1.22fr;}
+  .two > div{min-width:0;}
+
+  .feat{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;}
+  .feat li{
+    display:flex;align-items:center;gap:22px;
+    background:#fff;border:1px solid var(--line);
+    border-left:7px solid var(--blue-600);
+    border-radius:0 12px 12px 0;
+    padding:12px 24px;
+    box-shadow:0 4px 10px rgba(18,79,131,.06);
+  }
+  .feat li:nth-child(even){border-left-color:var(--orange);}
+  .feat .k{flex:0 0 auto;width:300px;font-size:32px;font-weight:700;color:var(--blue-700);line-height:1.25;}
+  .feat .v{font-size:30px;color:var(--muted);line-height:1.5;}
+
+  .mem-diagram{
+    display:flex;justify-content:center;align-items:center;
+    gap:20px;margin:20px 0;
+    font-family:Consolas,"Courier New",monospace;
+  }
+  .mem-item{text-align:center;}
+  .mem-item .addr{font-size:30px;color:var(--muted);margin-bottom:8px;font-family:"Microsoft YaHei",sans-serif;font-weight:600;}
+  .mem-item .cell{
+    min-width:200px;height:110px;padding:0 18px;
+    border:4px solid var(--blue-600);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:800;
+  }
+  .mem-arrow{font-size:44px;color:var(--orange);font-weight:800;}
+
+  .slide.cover{
+    background:linear-gradient(135deg,#1a6fb5 0%,#0d4a7a 58%,#0a3d63 100%);
+    padding:0 110px 60px;justify-content:center;
+  }
+  .slide.cover::before{
+    content:"";position:absolute;right:-100px;top:-100px;
+    width:500px;height:500px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,114,12,.18) 0%,rgba(232,114,12,0) 70%);
+  }
+  .slide.cover::after{
+    content:"";position:absolute;left:-100px;bottom:-120px;
+    width:440px;height:440px;border-radius:50%;
+    background:radial-gradient(circle,rgba(74,151,212,.18) 0%,rgba(74,151,212,0) 70%);
+  }
+  .cover-inner{position:relative;z-index:2;}
+  .cover-kicker{
+    display:inline-block;font-size:var(--fs-other);letter-spacing:3px;
+    color:#ffd9b3;border:1px solid rgba(255,217,179,.55);
+    padding:8px 24px;margin-bottom:28px;border-radius:999px;
+  }
+  .cover h1{font-size:82px;font-weight:800;color:#fff;letter-spacing:5px;line-height:1.15;margin-bottom:16px;}
+  .cover-bar{width:650px;height:8px;border-radius:4px;background:linear-gradient(90deg,#e8720c,#ffb26b);margin-bottom:22px;}
+  .cover-sub{font-size:40px;color:#a9d8f5;letter-spacing:3px;margin-bottom:36px;}
+  .cover-meta{font-size:var(--fs-other);color:#7fb2dd;letter-spacing:2px;}
+
+  .slide.end{
+    background:linear-gradient(135deg,#1a6fb5 0%,#0d4a7a 58%,#0a3d63 100%);
+    padding:0 110px 60px;justify-content:center;
+  }
+  .slide.end::before{
+    content:"";position:absolute;right:-100px;bottom:-120px;
+    width:500px;height:500px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,114,12,.16) 0%,rgba(232,114,12,0) 70%);
+  }
+  .end-inner{position:relative;z-index:2;}
+  .end h2{font-size:82px;font-weight:800;color:#fff;letter-spacing:10px;margin-bottom:22px;}
+  .end p{font-size:var(--fs-body);color:#a9d8f5;letter-spacing:2px;}
+
+  .pageinfo{
+    position:absolute;right:40px;top:22px;z-index:20;
+    font-size:var(--fs-other);color:var(--blue-600);letter-spacing:1px;
+    background:rgba(255,255,255,.95);
+    border:1px solid var(--line);border-radius:999px;
+    padding:5px 20px;
+    box-shadow:0 4px 10px rgba(18,79,131,.08);
+  }
+  .pageinfo b{font-size:var(--fs-other);color:var(--orange);}
+
+  .nav{position:absolute;right:36px;bottom:14px;z-index:20;display:flex;align-items:center;gap:10px;}
+  .nav button{
+    height:50px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    color:#fff;font-size:var(--fs-other);line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .18s;font-family:inherit;
+    border-radius:12px;width:50px;
+    box-shadow:0 5px 12px rgba(18,79,131,.28);
+  }
+  .nav button:hover{background:linear-gradient(135deg,#e8720c,#c55807);transform:translateY(-2px);}
+  .nav button:disabled{background:#b9cfe4;cursor:not-allowed;box-shadow:none;transform:none;}
+  .nav .tocbtn{width:auto;padding:0 22px;font-weight:700;letter-spacing:1px;}
+
+  .progress{
+    position:absolute;left:0;bottom:0;height:6px;width:0;z-index:20;
+    background:linear-gradient(90deg,#1a6fb5,#e8720c);
+    transition:width .3s ease;
+  }
+
+  .keyhint{
+    position:absolute;left:36px;bottom:18px;
+    z-index:20;font-size:30px;color:#7fa8c4;letter-spacing:1px;
+    background:rgba(255,255,255,.85);border:1px solid var(--line);
+    border-radius:999px;padding:4px 16px;white-space:nowrap;
+    transition:opacity .6s ease;
+  }
+  .keyhint.hide{opacity:0;}
+
+  .toc{
+    position:absolute;inset:0;z-index:40;
+    background:rgba(10,61,99,.96);
+    display:none;padding:36px 52px 44px;overflow-y:auto;
+  }
+  .toc.show{display:block;}
+  .toc h3{font-size:40px;color:#fff;letter-spacing:4px;margin-bottom:6px;}
+  .toc .toc-bar{width:110px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8720c,#ffb26b);margin-bottom:18px;}
+  .toc-list{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;align-items:start;}
+  .toc-col{display:flex;flex-direction:column;gap:10px;min-width:0;}
+  .toc-group{
+    background:rgba(255,255,255,.05);
+    border-radius:14px;padding:10px 10px 12px;
+    border-top:5px solid var(--blue-400);
+  }
+  .toc-group:nth-child(2){border-top-color:var(--orange);}
+  .toc-group:nth-child(3){border-top-color:var(--green);}
+  .toc-group:nth-child(4){border-top-color:var(--purple);}
+  .toc-group-title{
+    font-size:30px;color:#ffc17a;font-weight:800;
+    letter-spacing:1px;margin-bottom:6px;padding-bottom:6px;
+    border-bottom:1px dashed rgba(255,255,255,.18);line-height:1.2;
+  }
+  .toc-group a{
+    display:block;color:#cfe6f7;font-size:22px;
+    padding:4px 9px;border-radius:8px;
+    cursor:pointer;margin-bottom:1px;
+    text-decoration:none;line-height:1.24;
+    transition:all .16s;
+  }
+  .toc-group a:hover{background:linear-gradient(90deg,#e8720c,#c55807);color:#fff;}
+  .toc-close{
+    position:absolute;right:40px;top:22px;
+    background:none;border:1px solid #7fb2dd;color:#cfe6f7;
+    font-size:var(--fs-other);padding:7px 22px;cursor:pointer;font-family:inherit;
+    border-radius:12px;
+  }
+  .toc-close:hover{background:#e8720c;border-color:#e8720c;color:#fff;}
+
+  /* ===== 数组方格：静态图与动画共用 ===== */
+  .ar{display:flex;flex-direction:column;gap:5px;}
+  .ar-row{display:grid;grid-template-columns:repeat(5,132px);gap:10px;justify-content:start;}
+  .ar-row.r7{grid-template-columns:repeat(7,88px);gap:8px;}
+  .ar-row.r8{grid-template-columns:repeat(8,84px);gap:8px;}
+  .ar-row.c5s{grid-template-columns:repeat(5,112px);gap:10px;}
+  .ar-row.c6s{grid-template-columns:repeat(6,98px);gap:9px;}
+  .ac{height:100px;border:3px solid #b9d3e8;border-radius:10px;background:#f4f9fd;
+      display:flex;align-items:center;justify-content:center;
+      font-family:Consolas,"Courier New",monospace;font-size:42px;font-weight:700;color:#124f83;
+      transition:border-color .25s,background .25s,color .25s,box-shadow .25s;}
+  .ar-row.r7 .ac,.ar-row.r8 .ac{height:84px;font-size:34px;}
+  .ar-row.c6s .ac{height:88px;font-size:36px;}
+  .ac.on{background:#e8f2fb;border-color:#4a97d4;}
+  .ac.cur{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 4px rgba(232,114,12,.16);}
+  .ac.new{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 4px rgba(46,139,87,.16);}
+  .ac.oob{border-color:#c0392b;background:#fdeceb;color:#c0392b;border-style:dashed;}
+  .ac.q{color:#b9d3e8;}
+  .ar-row.c5s .ar-tag{font-size:22px;}
+  .ar-tag{font-family:Consolas,"Courier New",monospace;font-size:28px;line-height:1.2;
+          color:#4d6376;text-align:center;white-space:nowrap;}
+  .ar-tag.cur{color:#a9601a;font-weight:700;}
+  .ar-tag.oob{color:#c0392b;font-weight:700;}
+  .ar-off{font-family:Consolas,"Courier New",monospace;font-size:30px;line-height:1.2;
+          color:#8aa2b6;text-align:center;white-space:nowrap;}
+  .ar-lead{font-size:30px;color:#4d6376;line-height:1.45;}
+  .ar-wrap{display:flex;align-items:center;gap:16px;}
+  .ar-lab{font-size:28px;color:#124f83;font-weight:700;width:130px;flex:0 0 auto;line-height:1.3;}
+
+  /* ===== 演示容器（逐步推进） ===== */
+  .demo{
+    background:#fff;border:1px solid var(--line);border-top:7px solid var(--purple);
+    border-radius:0 0 16px 16px;padding:16px 22px;
+    box-shadow:0 6px 16px rgba(18,79,131,.08);
+    display:flex;flex-direction:column;
+  }
+  .demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .demo-title{font-size:30px;font-weight:700;color:var(--purple);}
+  .demo-btn{
+    font-size:30px;line-height:1.2;padding:6px 22px;border-radius:10px;border:none;
+    background:#1a6fb5;color:#fff;cursor:pointer;font-family:inherit;font-weight:600;
+    box-shadow:0 4px 12px rgba(26,111,181,.22);transition:background .16s;
+  }
+  .demo-btn:hover{background:#155d99;}
+  .demo-btn.ghost{background:#e8f1f9;color:#124f83;border:3px solid #b9d3e8;box-shadow:none;}
+  .demo-btn:disabled{opacity:.42;cursor:default;box-shadow:none;}
+  .demo-btn.ghost:disabled{background:#eef4f9;color:#93a9bc;border-color:#dae5ee;}
+  .demo-btn.ghost:hover{background:#d8e8f5;}
+  .demo-note{margin-top:12px;font-size:30px;line-height:1.4;color:#41627c;min-height:84px;}
+  .demo-ctl{display:flex;align-items:center;gap:12px;margin-top:8px;}
+  .demo-prog{margin-left:auto;font-size:28px;color:#5a7a9a;font-family:Consolas,monospace;}
+
+  /* ===== 随堂检测：按钮 + 弹窗解析 ===== */
+  .qbtn{
+    font-family:inherit;font-size:28px;padding:6px 18px;border-radius:9px;border:none;
+    background:var(--purple);color:#fff;cursor:pointer;font-weight:600;
+    box-shadow:0 4px 10px rgba(142,68,173,.28);
+  }
+  .qbtn:hover{background:#7a3a96;}
+  .qans{
+    display:none;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:1280px;max-width:90%;max-height:76%;overflow:auto;
+    background:#fff;border:3px solid var(--blue-600);border-radius:16px;
+    padding:26px 34px 24px;
+    box-shadow:0 20px 60px rgba(8,28,52,.35);z-index:80;
+    font-size:32px;line-height:1.55;color:#12344f;
+  }
+  .qans .qans-t{font-size:34px;font-weight:800;color:var(--blue-700);margin-bottom:10px;}
+  .qans pre.code{font-size:30px;margin:10px 0;}
+
+  /* ===== 选择与复制增强 ===== */
+  ::selection{background:#ffb74d;color:#0d2b45;}
+  pre.code::selection,pre.code *::selection{background:#ffcc80;color:#0d2b45;}
+  .out::selection,.out *::selection{background:#ffb74d;color:#0d2b45;}
+  .nav,.pageinfo,.keyhint,.progress,.toc,.copy-toast{-webkit-user-select:none;-moz-user-select:none;user-select:none;}
+  #stage .slide{-webkit-user-select:text;-moz-user-select:text;user-select:text;}
+  .copy-toast{
+    position:absolute;left:50%;bottom:78px;z-index:60;
+    transform:translateX(-50%) translateY(12px);
+    background:rgba(13,43,69,.95);color:#fff;
+    font-size:30px;letter-spacing:1px;line-height:1.35;
+    padding:12px 30px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 10px 26px rgba(13,43,69,.32);
+    opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;}
+  .copy-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  /* ===== 数组格：地址 + 值 + 下标 ===== */
+  .cellwrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .cellwrap .ac{width:100%;height:86px;font-size:38px;}
+  .cellwrap .ca{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:19px;line-height:1.15;color:#5f7d94;letter-spacing:0;white-space:nowrap;
+  }
+  .cellwrap .cn{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;line-height:1.1;color:#41627c;white-space:nowrap;
+  }
+  .cellwrap.cur .cn{color:#a9601a;font-weight:700;}
+
+  /* ===== 传参示意：两个名字，一组存储单元 ===== */
+  .pass{
+    display:grid;grid-template-columns:250px 34px 1fr 34px 250px;
+    align-items:center;gap:8px;margin:6px 0;
+  }
+  .pass-side{
+    background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:10px 16px;
+    transition:opacity .3s ease,border-color .3s ease;
+  }
+  .pass-side.off{opacity:.26;}
+  .pass-side .pn{font-size:30px;font-weight:700;color:var(--blue-700);line-height:1.2;}
+  .pass-side .pd{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;color:#41627c;margin-top:3px;line-height:1.2;
+  }
+  .pass-side .pv{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;color:#0d2b45;margin-top:6px;line-height:1.2;
+  }
+  .pass-side .pv b{color:var(--orange);font-size:30px;}
+  .pass-side pre.code{font-size:30px;line-height:1.34;margin:6px 0 0;padding:8px 12px;}
+  .pass-side .copy{font-size:28px;color:#a9601a;font-weight:700;margin-top:4px;line-height:1.25;}
+  .pass-arrow{
+    text-align:center;font-size:30px;font-weight:800;color:var(--orange);
+    opacity:0;transition:opacity .3s ease;
+  }
+  .pass-arrow.on{opacity:1;}
+  .pass-mid{min-width:0;}
+  .pass-banner{
+    text-align:center;font-size:22px;color:#8aa2b6;
+    letter-spacing:1px;margin-bottom:4px;line-height:1.2;
+  }
+
+  /* 演示区高度约束：保证 900px 画布内不溢出 */
+  .demo .demo-note{min-height:78px;}
+  .demo .pass{margin:0;}
+
+  /* ===== 排序与查找：标记行与区间淡出 ===== */
+  .ar-row.s5{grid-template-columns:repeat(5,104px);gap:10px;}
+  .ar-mark{
+    display:grid;gap:10px;align-items:center;justify-items:center;justify-content:center;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:19px;font-weight:700;line-height:1;margin-bottom:5px;
+  }
+  .ar-mark > div{display:flex;align-items:center;justify-content:center;gap:5px;height:24px;white-space:nowrap;}
+  .mk{display:inline-block;padding:2px 6px;border-radius:6px;}
+  .mk.low{color:#124f83;background:#e8f2fb;border:1px solid #b9d3e8;}
+  .mk.mid{color:#a9601a;background:#fdf1e4;border:1px solid #f0cba6;}
+  .mk.high{color:#1e6b42;background:#eaf7ef;border:1px solid #b6dcc6;}
+  .mk.del{color:#c0392b;background:#fdecea;border:1px solid #f0b7b2;}
+  .ac.dim{opacity:.3;}
+
+
+  /* ===================== 第 6 章专用：内存与指针图示 ===================== */
+  /* 内存格：地址在上、值居中、变量名在下 */
+  .mem{display:flex;gap:34px;align-items:flex-start;justify-content:center;margin:10px 0;}
+  .mcol{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .mcol .maddr{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:26px;color:#8aa2b6;line-height:1.1;white-space:nowrap;
+  }
+  .mcol .mbox{
+    width:200px;height:104px;
+    border:3px solid #b9d3e8;border-radius:12px;background:#f4f9fd;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:36px;font-weight:700;color:#124f83;line-height:1;
+  }
+  .mcol .mname{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:30px;font-weight:700;color:#41627c;line-height:1.1;
+  }
+  .mcol .mtype{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:22px;color:#8aa2b6;line-height:1.1;
+  }
+  /* 图上标注“这只格子里装的量，由哪条语句写出来” */
+  .mcol .mstmt{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:23px;color:#41627c;line-height:1.2;white-space:nowrap;
+    background:rgba(18,79,131,.05);border:2px dashed #c3d8e9;border-radius:8px;
+    padding:4px 12px;margin-top:4px;
+  }
+  .mcol.narrow .mbox{width:150px;font-size:30px;}
+  .mcol.wide .mbox{width:250px;}
+  .mcol.cur .mbox{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 4px rgba(232,114,12,.16);}
+  .mcol.cur .mname{color:#a9601a;}
+  .mcol.hit .mbox{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 4px rgba(46,139,87,.16);}
+  .mcol.hit .mname{color:#1e6b42;}
+  .mcol.bad .mbox{border-color:#c0392b;background:#fdeceb;color:#c0392b;border-style:dashed;}
+  .mcol.dim{opacity:.3;}
+
+  /* 地址与小字 */
+  .addr{font-family:Consolas,"Courier New",monospace;color:#8aa2b6;}
+  .tiny{font-size:24px;color:#4d6376;line-height:1.45;}
+  .tiny code.inline{font-size:24px;}
+
+  /* 等价关系横排：p ↔ &num，*p ↔ num */
+  .eqrow{display:flex;gap:16px;align-items:stretch;justify-content:center;margin:8px 0;}
+  .eqcell{
+    flex:1;background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:12px 18px;text-align:center;
+  }
+  .eqcell .q{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:34px;font-weight:700;color:var(--blue-700);line-height:1.25;
+  }
+  .eqcell .q em{color:var(--orange);font-style:normal;}
+  .eqcell .a{font-size:24px;color:var(--muted);margin-top:4px;line-height:1.4;}
+  .eqcell.on{border-color:var(--orange);background:var(--orange-soft);}
+  .eqcell.on .q{color:#a9601a;}
+
+  /* 四联运算表（*p++ / *(++p) / (*p)++ / ++(*p)） */
+  table.tb.ok td:last-child{font-weight:700;}
+
+  /* 指针对照：两栏「写法 / 含义 / 结果」 */
+  .cmp2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;}
+  .cmp2 > .pane{
+    background:#fff;border:1px solid var(--line);border-top:7px solid var(--blue-600);
+    border-radius:0 0 14px 14px;padding:14px 20px;
+    box-shadow:0 6px 16px rgba(18,79,131,.08);min-width:0;
+  }
+  .cmp2 > .pane.green{border-top-color:var(--green);}
+  .cmp2 > .pane.red{border-top-color:var(--red);}
+  .cmp2 > .pane.orange{border-top-color:var(--orange);}
+  .cmp2 > .pane.purple{border-top-color:var(--purple);}
+  .cmp2 .cap{font-size:28px;font-weight:700;color:var(--blue-700);margin-bottom:8px;line-height:1.3;}
+  .cmp2 .pane.green .cap{color:var(--green);}
+  .cmp2 .pane.red .cap{color:var(--red);}
+  .cmp2 .pane.orange .cap{color:#b95a05;}
+  .cmp2 .pane.purple .cap{color:var(--purple);}
+  .cmp2 .pane p{font-size:26px;line-height:1.5;color:var(--muted);margin:6px 0;}
+  .cmp2 .pane pre.code{font-size:26px;line-height:1.34;padding:8px 14px;margin:6px 0;}
+
+  /* 分步演示里的地址/值双行格 */
+  .dcell{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .dcell .da{font-family:Consolas,monospace;font-size:20px;color:#8aa2b6;line-height:1;}
+  .dcell .db{width:118px;height:82px;border:3px solid #b9d3e8;border-radius:10px;background:#f4f9fd;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Consolas,monospace;font-size:32px;font-weight:700;color:#124f83;}
+  .dcell .dn{font-family:Consolas,monospace;font-size:22px;color:#41627c;line-height:1;}
+  .dcell.cur .db{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+  .dcell.hit .db{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 3px rgba(46,139,87,.16);}
+  .dcell.dim{opacity:.32;}
+  .dcell.oob .db{border-color:#c0392b;border-style:dashed;background:#fdeceb;color:#c0392b;}
+
+  /* 流程小箭头行 */
+  .flow{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0;}
+  .flow .node{
+    background:#fff;border:2px solid var(--line);border-radius:12px;
+    padding:10px 20px;font-size:28px;font-weight:700;color:var(--blue-700);line-height:1.2;
+  }
+  .flow .node.orange{border-color:var(--orange);color:#b95a05;background:var(--orange-soft);}
+  .flow .node.green{border-color:var(--green);color:var(--green);background:var(--green-soft);}
+  .flow .ar{color:var(--orange);font-size:30px;font-weight:800;line-height:1;}
+
+  /* ===================== 内存分区图 ===================== */
+  .memmap{display:flex;flex-direction:column;gap:6px;margin:6px 0;}
+  .mm{
+    border-left:8px solid var(--blue-600);background:var(--blue-100);
+    border-radius:0 10px 10px 0;padding:9px 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .mm .l{font-size:29px;font-weight:700;color:var(--blue-700);line-height:1.2;}
+  .mm .r{font-size:25px;color:var(--muted);line-height:1.3;text-align:right;}
+  .mm.ro{border-left-color:var(--red);background:var(--red-soft);}
+  .mm.ro .l{color:var(--red);}
+  .mm.st{border-left-color:var(--purple);background:var(--purple-soft);}
+  .mm.st .l{color:var(--purple);}
+  .mm.hp{border-left-color:var(--orange);background:var(--orange-soft);}
+  .mm.hp .l{color:#b95a05;}
+  .mm.sk{border-left-color:var(--green);background:var(--green-soft);}
+  .mm.sk .l{color:var(--green);}
+  .mm small{display:block;font-size:22px;font-weight:400;color:var(--muted);margin-top:2px;}
+
+  /* ===== 第 6 章目录适配：实底背景 + 组标题不换行 ===== */
+  .toc{background:#0a3d63;}
+  .toc-group-title{font-size:25px;letter-spacing:0;line-height:1.25;}
+  .toc-list{gap:12px;}
+  .toc-group{padding:10px 9px 12px;}
+  .toc-group a{font-size:21px;}
+
+  /* 内存分区：竖排拉匀，避免左栏下方大片空白 */
+  .mm{padding:15px 22px;}
+  .mm .l{line-height:1.3;}
+
+  /* 演示页：内容垂直居中，避免下半页空一大片 */
+  .slide.has-demo .s-body{display:flex;flex-direction:column;justify-content:center;}
+  .slide.has-demo .s-body > .demo{margin-bottom:10px;}
+  .slide.has-demo .s-body > .box{margin-top:0;}
+  .dcell.dim{opacity:1;}
+  .dcell.dim .db{color:#a8c2d8;border-color:#e1ecf6;background:#fbfdff;box-shadow:none;}
+  .dcell.dim .da{color:#c3d6e6;}
+  /* 高亮优先级最高，避免被 dim 一类的后置规则压掉 */
+  .slide .dcell.cur > .db{border-color:#e8720c !important;background:#fdf1e4 !important;color:#a9601a !important;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+  .slide .dcell.hit > .db{border-color:#2e8b57 !important;background:#eaf7ef !important;color:#1e6b42 !important;box-shadow:0 0 0 3px rgba(46,139,87,.16);}
+
+  /* ===================== 字节编号表：编号 / 内容 / 变量名 ===================== */
+  table.bytemap{
+    width:100%;border-collapse:collapse;
+    font-family:Consolas,"Courier New",monospace;
+    border:2px solid #c9dceb;border-radius:12px;overflow:hidden;
+  }
+  table.bytemap th{
+    background:#e2eef9;color:var(--blue-700);
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:24px;font-weight:700;line-height:1.32;
+    padding:9px 4px;text-align:center;border:1px solid #c9dceb;
+  }
+  table.bytemap td{
+    text-align:center;border:1px solid #d8e5f0;background:#fff;
+    font-size:23px;color:#41627c;line-height:1.15;padding:5px 4px;
+  }
+  table.bytemap td.v{
+    font-size:27px;font-weight:700;color:var(--blue-700);
+    background:#fdf9ec;border-left:2px solid #c9dceb;
+  }
+  table.bytemap td.n{
+    font-size:27px;font-weight:700;color:#41627c;
+    background:#fdf9ec;border-left:2px solid #c9dceb;
+  }
+  table.bytemap tr.ppl td{background:#fbf8fe;}
+  table.bytemap tr.ppl td.v,table.bytemap tr.ppl td.n{background:#f7f0fc;color:var(--purple);}
+  table.bytemap tr.dots td{
+    border:none;background:transparent;color:#8aa2b6;
+    font-size:22px;line-height:1;padding:3px 0;
+  }
+
+  /* ===================== 指向箭头（两格之间） ===================== */
+  .tie{position:relative;flex:none;width:170px;height:104px;margin-top:34px;opacity:0;transition:opacity .25s ease;}
+  .tie.on{opacity:1;}
+  .tie .tie-l{position:absolute;left:0;right:6px;top:50%;border-top:4px dashed var(--orange);}
+  .tie .tie-l::before{
+    content:'';position:absolute;left:-2px;top:-12px;
+    border:10px solid transparent;border-right:13px solid var(--orange);border-left:0;
+  }
+  .tie .tie-t{
+    position:absolute;left:0;right:0;bottom:calc(50% + 10px);
+    text-align:center;font-family:"Microsoft YaHei",sans-serif;
+    font-size:20px;font-weight:700;color:#a9601a;line-height:1.2;
+  }
+  .tie.blue .tie-l{border-top-color:var(--blue-600);}
+  .tie.blue .tie-l::before{border-right-color:var(--blue-600);}
+  .tie.blue .tie-t{color:var(--blue-700);}
+  .tie.slim{height:86px;width:140px;margin-top:30px;}
+  .tie.flat{margin-top:0;}
+
+  /* ===================== 演示：代码面板 + 当前行 ===================== */
+  .demolay{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin:2px 0 4px;}
+  .cview{
+    background:#0e3457;border-radius:12px;padding:8px 0;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:21px;line-height:1.52;color:#cfe2f2;
+    box-shadow:0 6px 18px rgba(10,61,99,.22);
+  }
+  .cview .cl{padding:1px 18px 1px 15px;border-left:6px solid transparent;white-space:pre;}
+  .cview .cl.on{
+    background:linear-gradient(90deg,rgba(232,114,12,.62),rgba(232,114,12,.26));
+    border-left-color:#ffb066;
+    color:#fff;font-weight:700;
+  }
+  .cview .cl.on .kw{color:#ffd9b0;}
+  .cview .cl.on .num{color:#ffd9b0;}
+  .cview .kw{color:#7fc7ff;}
+  .cview .num{color:#ffc07a;}
+  .cview .str{color:#9fe0a8;}
+  .cview .cmt{color:#7d9cb8;}
+  .cview .ttl{
+    font-family:"Microsoft YaHei",sans-serif;font-size:16px;font-weight:700;
+    color:#8fb7d6;padding:0 16px 6px;letter-spacing:.5px;
+  }
+
+  /* ===================== 函数栈帧 ===================== */
+  .frame{
+    border:3px solid #b9d3e8;border-radius:14px;background:#f7fbfe;
+    padding:6px 16px 10px;transition:opacity .3s ease,border-color .3s ease,background .3s ease;
+  }
+  .frame .ftag{
+    display:flex;align-items:center;gap:10px;
+    font-family:"Microsoft YaHei",sans-serif;font-size:20px;font-weight:700;
+    color:var(--blue-700);line-height:1.2;margin-bottom:2px;
+  }
+  .frame .ftag .fh{font-family:Consolas,monospace;font-size:19px;color:#5c86a8;font-weight:400;}
+  .frame.off{border-style:dashed;border-color:#dbe7f2;background:#fbfdff;}
+  .frame.off .ftag{color:#a8bfd3;}
+
+  /* 行内标注：实参地址 / 形参指针 */
+  .hl{background:var(--orange-soft);color:#a9601a;font-weight:700;border-radius:3px;padding:0 2px;}
+  .hl-b{background:#dceafa;color:var(--blue-700);font-weight:700;border-radius:3px;padding:0 2px;}
+
+  /* ===================== 声明示意：地址 / 变量名 / 值 ===================== */
+  .declmap{display:flex;align-items:flex-start;justify-content:center;gap:28px;margin:4px 0;}
+  .declmap .dc{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .declmap .lb{font-size:24px;font-weight:700;color:var(--blue-700);line-height:1;}
+  .declmap .vl{
+    height:62px;display:flex;align-items:center;
+    font-family:Consolas,monospace;font-size:28px;font-weight:700;
+    color:var(--blue-700);line-height:1;
+  }
+  .declmap .nm{
+    height:62px;display:flex;align-items:center;justify-content:center;min-width:104px;
+    font-family:Consolas,monospace;font-size:30px;font-weight:700;
+    color:var(--orange);background:var(--orange-soft);border-radius:8px;line-height:1;
+  }
+  .declmap .vv{
+    height:62px;display:flex;align-items:center;justify-content:center;min-width:150px;
+    font-family:Consolas,monospace;font-size:29px;font-weight:700;
+    color:var(--blue-700);background:#f4f9fd;
+    border:3px solid var(--blue-600);border-radius:10px;line-height:1;
+  }
+  .declmap .vv.none{color:#8aa2b6;border-color:#b9d3e8;background:#fff;}
+
+  /* ===================== 语法格式条 ===================== */
+  .syntaxbar{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:#edf5fc;border:1px solid #cfe2f2;border-radius:10px;
+    padding:9px 18px;
+  }
+  .syntaxbar .sb-t{
+    font-size:21px;font-weight:700;color:#fff;background:var(--blue-600);
+    border-radius:6px;padding:3px 12px;line-height:1.35;white-space:nowrap;
+  }
+  .syntaxbar code{font-family:Consolas,"Courier New",monospace;font-size:27px;font-weight:700;color:var(--blue-700);}
+  .syntaxbar .sb-n{font-size:21px;color:var(--muted);margin-left:auto;}
+
+  /* ===================== 栈帧内的紧凑格子 ===================== */
+  .frow{display:flex;gap:14px;justify-content:flex-start;}
+  .fcell{width:132px;text-align:center;flex:none;}
+  .fcell .fa{
+    font-family:Consolas,monospace;font-size:15px;color:#8aa2b6;line-height:1.1;
+    height:18px;white-space:nowrap;
+  }
+  .fcell .fa.hladdr{color:#a9601a;font-weight:700;}
+  .fcell .fb{
+    height:66px;border:3px solid #b9d3e8;border-radius:10px;background:#f4f9fd;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Consolas,monospace;font-size:28px;font-weight:700;color:#124f83;
+    transition:background .25s,border-color .25s,color .25s;
+  }
+  .fcell .fb.sm{font-size:19px;}
+  .fcell .fn{
+    font-family:Consolas,monospace;font-size:18px;color:#41627c;line-height:1.1;margin-top:2px;
+  }
+  .fcell .fp{font-size:17px;color:#a9601a;line-height:1.1;margin-top:1px;}
+  .fcell.cur .fb{border-color:var(--orange);background:var(--orange-soft);color:#a9601a;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+  .fcell.hit .fb{border-color:var(--green);background:var(--green-soft);color:#1e6b42;box-shadow:0 0 0 3px rgba(46,139,87,.16);}
+  .fcell.void .fb{color:#b3c6d6;border-color:#dbe7f2;background:#fff;font-weight:400;}
+
+  /* 两帧之间的传参缝 */
+  .tiecol{
+    display:grid;grid-template-columns:repeat(3,132px);gap:14px;
+    justify-content:flex-start;padding-left:19px;
+    height:34px;align-items:center;
+  }
+  .tiecol .tl{text-align:center;line-height:1.05;color:#a9601a;}
+  .tiecol .tl .ar{display:block;font-size:24px;line-height:1;color:#d1620a;font-weight:700;}
+  .tiecol .tl .tx{font-size:17px;font-weight:700;}
+
+  /* 固定宽度的栈帧：让两个帧的格子左对齐，传参缝才能对准 */
+  .frame.fx{width:464px;}
+  .frame .fh{font-weight:400;}
+  .tiecol{transition:opacity .25s ease;}
+
+  /* 深色代码块内的标注：实参地址（橙）/ 形参指针（蓝） */
+  pre.code .hl{background:rgba(232,114,12,.34);color:#ffcb92;border-radius:3px;}
+  pre.code .hl-b{background:rgba(90,170,230,.30);color:#9bd4ff;border-radius:3px;}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-top:4px;font-size:24px;color:var(--muted);}
+  .legend .lg{display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;}
+  .legend code{font-family:Consolas,monospace;font-size:24px;font-weight:700;}
+
+  /* 横向流程箭头：用色块画，避免字体里的 ⟶ 太细 */
+  .steps > .arw{flex:none;width:54px;height:4px;border-radius:2px;background:var(--orange);
+    position:relative;align-self:center;margin:0 10px;}
+  .steps > .arw::after{
+    content:"";position:absolute;right:-4px;top:-8px;
+    border-left:14px solid var(--orange);
+    border-top:10px solid transparent;border-bottom:10px solid transparent;
+  }
+
+  /* 项目符号列表：知识要点逐条列举（替代分号串联的长句） */
+  ul.blist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;}
+  ul.blist li{position:relative;padding-left:32px;font-size:30px;line-height:1.45;color:#2b3d4d;}
+  ul.blist li::before{
+    content:"";position:absolute;left:4px;top:.58em;
+    width:12px;height:12px;border-radius:3px;background:var(--blue-600);
+  }
+  ul.blist.warm li::before{background:var(--orange);}
+  ul.blist li strong{color:var(--blue-700);}
+  .box ul.blist{margin:2px 0;}
+
+  /* 随堂检测解析：就地展开（投影版尺寸） */
+  .qwrap .qans{
+    margin-top:6px;padding:10px 16px;border-width:2px;border-radius:10px;
+    box-shadow:none;font-size:19px;line-height:1.52;
+  }
+  .qwrap .qans .qans-t{
+    display:inline-block;font-size:17px;padding:1px 10px;border-radius:6px;
+    background:var(--blue-600);color:#fff;margin-bottom:6px;
+  }
+  .qwrap .qans p{margin:5px 0;}
+  .qwrap .qbtn{margin-top:8px;font-size:27px;padding:7px 26px;}
+
+  /* ===== 指针指向示意图：指针盒 → 对象盒 ===== */
+  .pfig{display:grid;grid-template-columns:44px 176px 46px 1fr;gap:8px 12px;align-items:center;}
+  .pfig .pk{font-family:Consolas,monospace;font-size:30px;font-weight:800;color:var(--blue-700);text-align:right;}
+  .pfig .pv{
+    height:50px;display:flex;align-items:center;justify-content:center;
+    font-family:Consolas,monospace;font-size:24px;font-weight:700;color:#124f83;
+    background:#f4f9fd;border:3px solid #b9d3e8;border-radius:10px;
+  }
+  .pfig .pa{height:4px;background:#d1620a;border-radius:2px;position:relative;}
+  .pfig .pa::after{
+    content:"";position:absolute;right:-4px;top:-8px;border-left:14px solid #d1620a;
+    border-top:10px solid transparent;border-bottom:10px solid transparent;
+  }
+  .pfig .pt{
+    height:50px;display:flex;align-items:center;justify-content:center;gap:12px;
+    font-family:Consolas,monospace;font-size:23px;font-weight:700;color:#a9601a;
+    background:var(--orange-soft);border:3px solid #e8720c;border-radius:10px;
+  }
+  .pfig .pt .v{font-size:27px;}
+  .pfig .pt.tall{grid-column:4;grid-row:2 / span 2;align-self:stretch;height:auto;flex-direction:column;gap:0;}
+
+  /* ===== 赋值演示：指针盒 → 箭头 → 数组格 ===== */
+  .mfig{position:relative;}
+  .mfig-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;}
+  .mrow{display:flex;align-items:flex-end;gap:24px;}
+  .acells{display:flex;gap:8px;align-items:flex-end;}
+  .acell,.xbox{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .acell .nm,.xbox .nm{font-family:Consolas,monospace;font-size:19px;color:#8aa2b6;line-height:1;}
+  .xbox{width:168px;}
+  .acell .vv,.xbox .vv{
+    width:110px;height:70px;display:flex;align-items:center;justify-content:center;
+    border:3px solid #b9d3e8;border-radius:10px;background:#f4f9fd;
+    font-family:Consolas,monospace;font-size:27px;font-weight:700;color:#124f83;
+  }
+  .xbox .vv{width:104px;background:#fdf6ee;border-color:#e8c9a6;color:#a9601a;}
+  .acell.hit .vv{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 3px rgba(46,139,87,.16);}
+  /* 搬值的目标格：这一格刚被写入 */
+  .acell.wr .vv{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+  .prow{display:flex;gap:26px;margin-top:76px;}
+  .pbox{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:168px;height:56px;border:3px solid #b9d3e8;border-radius:10px;background:#f4f9fd;
+  }
+  .pbox .nm{font-family:Consolas,monospace;font-size:23px;font-weight:800;color:var(--blue-700);}
+  .pbox .vv{font-family:Consolas,monospace;font-size:23px;font-weight:700;color:#124f83;}
+  .pbox.none{border-style:dashed;border-color:#c9d9e8;background:#fbfdff;}
+  .pbox.none .vv{color:#c0392b;}
+  .pbox.hot{border-color:#e8720c;background:#fdf1e4;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+  .pbox.hot .vv{color:#a9601a;}
+  /* 遍历演示的紧凑版：格子矮、指针盒离得近，一页放得下 */
+  .mfig.tight .mrow{justify-content:center;}
+  .mfig.tight .acell .nm{font-size:17px;}
+  .mfig.tight .acell .vv{height:58px;font-size:25px;}
+  .mfig.tight .prow{margin-top:44px;justify-content:center;}
+  .mfig.tight .pbox{width:152px;height:50px;}
+  .mfig.tight .pbox .nm,.mfig.tight .pbox .vv{font-size:21px;}
+  /* 数组之外的那一格：虚线，提示不可解引用 */
+  .acell.beyond .vv{border-style:dashed;border-color:#c9d9e8;background:#fbfdff;color:#c0392b;}
+
+  .cview .cl.sep{margin-top:9px;}
+
+  /* 三栏并排（桌面）；手机版在 phone.css 里改单列 */
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:start;}
+
+  /* 代码内高亮某一行：三栏并排时标出差异行 */
+  .hl2{background:#fdf1e4;color:#a9601a;font-weight:800;border-radius:4px;padding:1px 4px;}
+
+  /* 流程条节点里附一行小字（如地址值） */
+  .flow .node .sa{display:block;font-family:Consolas,monospace;font-size:20px;font-weight:700;opacity:.72;margin-top:2px;letter-spacing:.5px;}
+
+  /* 三列比较表：等宽三等分，文字不挤 */
+  table.tb.cmp3{table-layout:fixed;}
+
+  /* 短条目表：固定列宽 + 不折行，一行放得下 */
+  table.tb.tw{table-layout:fixed;}
+  table.tb.tw th,table.tb.tw td{white-space:nowrap;padding-left:12px;padding-right:12px;}
+
+  /* ===== 标题上的“访问方法”标签 ===== */
+  .s-title .meth{
+    display:inline-block;vertical-align:6px;margin-left:22px;
+    font-size:29px;font-weight:800;letter-spacing:0;line-height:1;
+    color:#a9601a;background:#fff8ef;
+    border-radius:10px;padding:8px 18px;
+    box-shadow:inset 0 0 0 3px #e8720c;
+  }
+
+  /* ===== 对错对照：正确写法 / 错误写法 ===== */
+  .okbad{display:flex;flex-direction:column;gap:8px;margin:6px 0 0;}
+  .okbad .ob{
+    display:grid;grid-template-columns:1fr auto;gap:2px 14px;
+    border:3px solid;border-radius:12px;padding:8px 18px;
+  }
+  .okbad .ob .cd{
+    font-family:Consolas,"Courier New",monospace;
+    font-size:36px;font-weight:800;line-height:1.16;white-space:nowrap;
+  }
+  .okbad .ob .tt{font-size:25px;font-weight:800;line-height:1.3;align-self:center;}
+  .okbad .ob .dd{grid-column:1 / -1;font-size:24px;line-height:1.35;color:#4d6376;}
+  .okbad .ob .dd strong{color:inherit;}
+  .okbad .ob.ok{border-color:#2e8b57;background:#eaf7ef;}
+  .okbad .ob.ok .cd,.okbad .ob.ok .tt{color:#1e6b42;}
+  .okbad .ob.no{border-color:#c0392b;background:#fdeceb;}
+  .okbad .ob.no .cd,.okbad .ob.no .tt{color:#b03a2e;}
+
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <!-- 封面 -->
+<section class="slide cover" data-g="开场" data-t="封面">
+    <div class="cover-inner">
+      <div class="cover-kicker">武汉理工大学 人工智能学院</div>
+      <h1>指针的基本用法</h1>
+      <div class="cover-bar"></div>
+      <div class="cover-sub">第 6 章（一）指针 · 地址与间接访问</div>
+      <div class="cover-meta">主讲：李　民</div>
+    </div>
+  </section>
+
+  <!-- 本讲路线 -->
+<section class="slide" data-g="开场" data-t="本讲路线">
+    <style>
+      .slide[data-t="本讲路线"] .s-body{display:flex;flex-direction:column;}
+      .slide[data-t="本讲路线"] .steps-vertical{gap:24px;}
+      .slide[data-t="本讲路线"] .step{padding:12px 30px;}
+    </style>
+    <div class="s-title">本讲的知识主线</div>
+    <div class="s-body">
+      <div class="steps-vertical">
+        <div class="step">
+          <div class="step-head"><span class="n">1</span><span class="t">问题：函数改不动调用者的变量</span></div>
+          <div class="d">值传递把实参复制一份交给形参，函数里怎么改都只改复印件。这个限制必须有解。</div>
+        </div>
+        <div class="step orange">
+          <div class="step-head"><span class="n">2</span><span class="t">工具：地址与指针变量</span></div>
+          <div class="d">每个变量都有地址。<code class="inline">&amp;</code> 取地址，<code class="inline">*</code> 顺着地址取值。指针变量就是专门存地址的变量。</div>
+        </div>
+        <div class="step green">
+          <div class="step-head"><span class="n">3</span><span class="t">风险：四种错误写法</span></div>
+          <div class="d">野指针、类型不匹配、空指针解引用、把 <code class="inline">*p = a</code> 写成赋值。这四种写法在编译或运行时都可能出错。</div>
+        </div>
+        <div class="step purple">
+          <div class="step-head"><span class="n">4</span><span class="t">应用：指针作函数参数</span></div>
+          <div class="d">把地址交进去，让被调函数直接写在调用者的存储单元上。这是把多个结果带回调用者的常规做法。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 前序回顾 -->
+<section class="slide" data-g="开场" data-t="前序回顾">
+    <div class="s-title">已经学过的工具，以及它的边界</div>
+    <div class="s-body">
+      <ul class="feat">
+        <li><span class="k">变量与类型</span><span class="v">一个名字存放一个值，如 <code class="inline">int score = 95;</code></span></li>
+        <li><span class="k">分支与循环</span><span class="v">用 <code class="inline">if</code> 判断，用 <code class="inline">for</code> 重复，用下标批量处理数组</span></li>
+        <li><span class="k">函数</span><span class="v">可以定义、可以调用、可以用 <code class="inline">return</code> 带回<strong>一个</strong>值</span></li>
+        <li><span class="k">数组作参数</span><span class="v">第 5 章已见过：形参数组与实参数组共享同一段存储</span></li>
+      </ul>
+      <div class="box warn tight" style="margin-top:14px;">
+        <span class="label">三处说不通的地方</span>
+        ① 函数想把两个结果交回调用者（如最大<strong>值</strong>和它所在的<strong>位置</strong>），<code class="inline">return</code> 只能带回一个；
+        ② 第 5 章说"形参数组和实参数组共享存储"，但没讲<strong>凭什么</strong>能共享；
+        ③ <code class="inline">scanf("%d", &amp;x)</code> 里的 <code class="inline">&amp;</code> 一直在用，却从没解释过它到底是什么。
+      </div>
+      <div class="box tight">
+        <span class="label">本讲要给的答案</span>
+        三处指向同一件事：<strong>变量的存储位置可以被当作数据来传递</strong>。把这个位置交给函数，函数就能反过来修改调用者的变量。
+      </div>
+    </div>
+  </section>
+
+  <!-- 引例：改不动的成绩 -->
+<section class="slide" data-g="开场" data-t="引例：改不动的成绩">
+    <div class="s-title">引例：一个改不动成绩的函数</div>
+    <div class="s-body">
+      <div class="two wide" style="align-items:stretch;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:28px;line-height:1.34;"><span class="kw">void</span> updateScore(<span class="kw">int</span> score) {
+    <span class="kw">int</span> newScore;
+    printf(<span class="str">"新成绩："</span>);
+    scanf(<span class="str">"%d"</span>, &amp;newScore);
+    score = newScore;
+    printf(<span class="str">"函数内：%d\n"</span>, score);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> score = <span class="num">95</span>;
+    printf(<span class="str">"修改前：%d\n"</span>, score);
+    updateScore(score);
+    printf(<span class="str">"修改后：%d\n"</span>, score);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </div>
+        <div>
+          <div class="s-sub blue">运行结果</div>
+          <div class="out" style="font-size:27px;line-height:1.45;">修改前：95
+新成绩：88
+函数内：88
+修改后：95</div>
+          <div class="box red tight">
+            <span class="label">问题</span>
+            函数里明明执行了 <code class="inline">score = 88</code>，回到 <code class="inline">main</code> 却还是 95。函数<strong>看见了</strong>成绩，却<strong>改不动</strong>成绩。
+          </div>
+          <div class="box key tight">
+            <span class="label">原因</span>
+            这是 C 语言<strong>有意</strong>设定的边界。理解它的成因，才能理解指针存在的必要性。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 值传递：形参是实参的复印件 -->
+<section class="slide" data-g="一、为什么需要指针" data-t="值传递：形参是实参的复印件">
+    <div class="s-title">值传递：形参是实参的复印件</div>
+    <div class="s-body">
+      <div class="box tight" style="margin-top:0;">
+        <span class="label">机制</span>
+        调用函数时，C 把实参的<strong>值</strong>复制一份，装进形参自己的存储单元。此后形参与实参是两个独立的变量，只是初值相同。
+      </div>
+      <div class="mem" style="margin-top:10px;">
+        <div class="mcol">
+          <div class="maddr">main 的栈帧</div>
+          <div class="mbox">95</div>
+          <div class="mname">score</div>
+          <div class="mtype">实参 · 原件</div>
+          <div class="mstmt">int score = 95;</div>
+        </div>
+        <div class="mcol" style="justify-content:center;padding-top:34px;">
+          <div class="flow"><span class="node orange">复制 95</span><span class="ar">⟶</span></div>
+        </div>
+        <div class="mcol">
+          <div class="maddr">updateScore 的栈帧</div>
+          <div class="mbox">88</div>
+          <div class="mname">score</div>
+          <div class="mtype">形参 · 复印件</div>
+          <div class="mstmt">score = 88;</div>
+        </div>
+      </div>
+      <div class="box warn tight">
+        <span class="label">后果</span>
+        在函数里执行 <code class="inline">score = 88</code>，改的是右边这只格子。函数一返回，它所在的栈帧整块销毁，88 也随之消失。
+        <strong>左边那只格子从头到尾没被碰过。</strong>
+      </div>
+      <div class="box tight">
+        <span class="label">结论</span>
+        值传递传的是<strong>值</strong>，不是变量本身。想改原件，就得把原件<strong>放在哪儿</strong>告诉函数。
+      </div>
+    </div>
+  </section>
+
+  <!-- 内存地址：变量的门牌号 -->
+<section class="slide" data-g="一、为什么需要指针" data-t="内存地址：变量的门牌号">
+    <style>.slide[data-t="内存地址：变量的门牌号"] .s-body{display:flex;flex-direction:column;}</style>
+    <div class="s-title">内存地址：变量的门牌号</div>
+    <div class="s-body">
+      <div class="two" style="grid-template-columns:1fr 630px;gap:36px;align-items:start;">
+        <div>
+          <div class="s-sub">内存是按字节编号的</div>
+          <div class="box tight" style="margin-top:0;">
+            内存被切成一格一格的存储单元，每格一个字节，每格有一个唯一编号。这个编号就是<strong>地址</strong>。
+          </div>
+          <div class="box tight">
+            一个 <code class="inline">int</code> 通常占 4 个字节，就占用<strong>连续 4 格</strong>。变量的地址取第一格的编号。
+          </div>
+          <div class="box key tight">
+            <span class="label">类比</span>
+            变量名是“人名”，地址是“门牌号”。找人报名字，快递送件要门牌号。函数只认门牌号。
+          </div>
+          <div class="box tip tight">
+            <span class="label">读法</span>
+            <code class="inline">&amp;score</code> 得到 <code class="inline">0x61FE44</code>，正是 score 所占四格中<strong>第一格的编号</strong>。地址的具体数值每次运行都可能不同，<strong>不要背数字，要看关系</strong>。
+          </div>
+        </div>
+        <div>
+          <div class="s-sub blue">两个变量在内存里的样子</div>
+          <table class="bytemap" style="margin-top:4px;">
+            <colgroup><col style="width:36%"><col style="width:40%"><col style="width:24%"></colgroup>
+            <thead><tr><th>内存中的<br>字节编号</th><th>内存中的<br>内容（值）</th><th>变量名</th></tr></thead>
+            <tbody>
+              <tr><td>0x61FE44</td><td class="v" rowspan="4">95</td><td class="n" rowspan="4">score</td></tr>
+              <tr><td>0x61FE45</td></tr>
+              <tr><td>0x61FE46</td></tr>
+              <tr><td>0x61FE47</td></tr>
+              <tr class="ppl"><td>0x61FE48</td><td class="v" rowspan="8">0x61FE44</td><td class="n" rowspan="8">p</td></tr>
+              <tr class="ppl"><td>0x61FE49</td></tr>
+              <tr class="ppl"><td>0x61FE4A</td></tr>
+              <tr class="ppl"><td>0x61FE4B</td></tr>
+              <tr class="ppl"><td>0x61FE4C</td></tr>
+              <tr class="ppl"><td>0x61FE4D</td></tr>
+              <tr class="ppl"><td>0x61FE4E</td></tr>
+              <tr class="ppl"><td>0x61FE4F</td></tr>
+            </tbody>
+          </table>
+          <div class="tiny" style="margin-top:8px;font-size:23px;">
+            score 占 <span class="addr">0x61FE44–47</span> 四格，装 95；p 占 <span class="addr">0x61FE48–4F</span> 八格，装一个地址。<strong>为什么格数不同，第 9 页算。</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指针变量：记门牌号的小本子 -->
+<section class="slide" data-g="一、为什么需要指针" data-t="指针变量：记门牌号的小本子">
+    <div class="s-title">指针变量：一本记门牌号的小本子</div>
+    <div class="s-body">
+      <div class="two" style="align-items:start;">
+        <div>
+          <div class="s-sub">普通变量存数据</div>
+          <div class="box tight" style="margin-top:0;">
+            <code class="inline">int score = 95;</code><br>
+            格子里装的是 <strong>95</strong>：一个可以直接参与运算的数值。
+          </div>
+          <div class="s-sub blue">指针变量存地址</div>
+          <div class="box tight" style="margin-top:0;">
+            <code class="inline">int *p = &amp;score;</code><br>
+            格子里装的是 <strong>0x61FE44</strong>：另一个变量所在的位置。
+          </div>
+          <div class="box key tight">
+            <span class="label">关键区分</span>
+            <code class="inline">p</code> 的值是地址；<code class="inline">*p</code> 的值才是 95。二者容易混淆，需要分清。
+          </div>
+        </div>
+        <div>
+          <div class="s-sub green">两个格子，一条指向</div>
+          <div class="mem" style="margin-top:6px;gap:0;">
+            <div class="mcol">
+              <div class="maddr">0x61FE44</div>
+              <div class="mbox">95</div>
+              <div class="mname">score</div>
+              <div class="mtype">int</div>
+            </div>
+            <div class="tie on" style="width:190px;">
+              <span class="tie-t" style="font-size:22px;">p 指向 score</span>
+              <i class="tie-l"></i>
+            </div>
+            <div class="mcol">
+              <div class="maddr">0x61FE48</div>
+              <div class="mbox" style="color:#a9601a;border-color:#e8720c;background:#fdf1e4;font-size:22px;">0x61FE44</div>
+              <div class="mname" style="color:#a9601a;">p</div>
+              <div class="mtype">int *</div>
+            </div>
+          </div>
+          <div class="box tip tight" style="margin-top:10px;">
+            <span class="label">指向的含义</span>
+            p 的格子里写着 score 的地址 <code class="inline">0x61FE44</code>。顺着这个地址找过去，就是 score 那只格子，所以称 p 指向 score。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指针的定义：三个部分 -->
+<section class="slide" data-g="一、为什么需要指针" data-t="指针的定义：语法与三部分">
+    <div class="s-title">指针的定义：语法与三个组成部分</div>
+    <div class="s-body">
+      <div class="syntaxbar" style="margin-top:0;">
+        <span class="sb-t">标准格式</span>
+        <code>数据类型名&nbsp;*&nbsp;指针变量名&nbsp;;</code>
+        <span class="sb-n">类型名在前，星号在后，分号结尾</span>
+      </div>
+      <div class="two" style="grid-template-columns:1.15fr 0.85fr;gap:30px;margin-top:10px;align-items:center;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:42px;text-align:center;padding:6px 0 8px;"><span class="kw">int</span> * p ;</pre>
+          <div class="grid c3" style="margin-top:8px;gap:12px;">
+            <div class="card" style="padding:10px 16px;">
+              <h4 style="font-size:26px;"><span class="ico">1</span>类型 int</h4>
+              <p style="font-size:24px;line-height:1.4;">决定 p 指向的数据占几个字节、按什么规则解释。</p>
+            </div>
+            <div class="card orange" style="padding:10px 16px;">
+              <h4 style="font-size:26px;"><span class="ico">2</span>星号 *</h4>
+              <p style="font-size:24px;line-height:1.4;"><strong>声明符</strong>，标记这个变量存地址。不是乘法。</p>
+            </div>
+            <div class="card green" style="padding:10px 16px;">
+              <h4 style="font-size:26px;"><span class="ico">3</span>名字 p</h4>
+              <p style="font-size:24px;line-height:1.4;">标识符，与普通变量一样遵守命名规则。</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="s-sub blue" style="margin-top:0;">p 的三个要素</div>
+          <div class="declmap" style="margin-top:12px;">
+            <div class="dc"><div class="lb">地址</div><div class="vl">0x61FE48</div></div>
+            <div class="dc"><div class="lb">变量名</div><div class="nm">p</div></div>
+            <div class="dc"><div class="lb">值</div><div class="vv">0x61FE44</div></div>
+          </div>
+          <div class="tiny" style="margin-top:10px;text-align:center;">
+            p 住 <span class="addr">0x61FE48</span>，值是 <span class="addr">0x61FE44</span>，正是 score 的第一格。
+          </div>
+          <div class="box key tight" style="margin-top:10px;">
+            <span class="label">与普通变量的区别</span>
+            普通变量的值可以直接算；p 的值是<strong>地址</strong>，顺着它才能找到格子。
+          </div>
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:8px;">
+        <span class="label">此处星号的身份</span>
+        它是<strong>声明符</strong>，只在编译期标记类型，运行时不做任何操作；真正访问内存的是<strong>解引用运算</strong> <code class="inline">*p</code>。<br>
+        <strong>最容易错的一行：</strong><code class="inline">int* p1, p2;</code> 只有 p1 是指针，<strong>p2 是普通的 int</strong>。星号的位置不影响含义，星号的<strong>个数</strong>才决定谁是针。
+      </div>
+    </div>
+  </section>
+
+  <!-- 指针占几个字节 -->
+<section class="slide" data-g="一、为什么需要指针" data-t="指针占几个字节">
+    <div class="s-title">一个指针占几个字节</div>
+    <div class="s-body">
+      <div class="two wide" style="align-items:center;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:28px;"><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    printf(<span class="str">"%d %d %d\n"</span>,
+        (<span class="kw">int</span>)<span class="kw">sizeof</span>(<span class="kw">int</span> *),
+        (<span class="kw">int</span>)<span class="kw">sizeof</span>(<span class="kw">double</span> *),
+        (<span class="kw">int</span>)<span class="kw">sizeof</span>(<span class="kw">char</span> *));
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="out" style="font-size:28px;">8 8 8</div>
+          <div class="tiny" style="margin-top:6px;"><code class="inline">sizeof</code> 的结果类型是 <code class="inline">size_t</code>——一种<strong>无符号整数</strong>类型，专门用来装"大小""个数"，装不下负数。它不是 <code class="inline">int</code>，所以先用 <code class="inline">(int)</code> 转换，才能用 <code class="inline">%d</code> 输出。</div>
+        </div>
+        <div>
+          <div class="s-sub">结论</div>
+          <div class="box tight" style="margin-top:0;">
+            同一台机器上，<strong>所有类型的指针大小相同</strong>。指针存的是地址编号，与所指类型无关。宽度由<strong>编译目标</strong>决定：64 位模式 8 字节，32 位模式 4 字节。64 位机器上编译 32 位程序，指针仍是 4 字节。
+          </div>
+          <div class="box key tight">
+            <span class="label">那类型还有什么用</span>
+            类型不决定指针<strong>占多大</strong>，而决定它<strong>指向的东西占多大</strong>。<code class="inline">int *</code> 加 1 前进 4 字节，<code class="inline">double *</code> 加 1 前进 8 字节：同一个 <code class="inline">+1</code>，走的不是 1 个字节，而是 1 个元素。下一讲据此解释指针算术。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- &amp; 取地址：能取什么 -->
+<section class="slide" data-g="二、取地址与解引用" data-t="&amp; 取地址：能取什么">
+    <div class="s-title">&amp; 取地址：能取什么，不能取什么</div>
+    <div class="s-body">
+      <div class="cmp2" style="margin-top:0;">
+        <div class="pane green">
+          <div class="cap">✓ 可以取地址</div>
+<pre class="code"><span class="kw">int</span> a = <span class="num">10</span>;
+<span class="kw">int</span> arr[<span class="num">5</span>];
+<span class="kw">int</span> *p = &amp;a;        <span class="cmt">/* 普通变量 */</span>
+<span class="kw">int</span> *q = &amp;arr[<span class="num">2</span>];  <span class="cmt">/* 数组元素 */</span>
+<span class="kw">int</span> *r = arr;      <span class="cmt">/* 数组名 */</span></pre>
+          <p>有名字、有存储单元的<strong>左值</strong>，都能取地址。这也是 <code class="inline">scanf</code> 要加 <code class="inline">&amp;</code> 的原因：它需要知道往哪只格子里写。</p>
+        </div>
+        <div class="pane red">
+          <div class="cap">✗ 不能取地址</div>
+<pre class="code">&amp;<span class="num">10</span>        <span class="cmt">/* 字面常量：没有格子 */</span>
+&amp;(a + b)   <span class="cmt">/* 表达式：结果在寄存器 */</span>
+&amp;<span class="str">"hi"</span>      <span class="cmt">/* 字符串常量：只读区 */</span></pre>
+          <p>常量与表达式的计算结果<strong>不占可寻址的存储单元</strong>，编译器直接报错。注意 <code class="inline">arr</code> 可以取，<code class="inline">arr + 1</code> 也可以取，后者等价于 <code class="inline">&amp;arr[1]</code>。</p>
+        </div>
+      </div>
+      <div class="two" style="margin-top:10px;gap:18px;align-items:stretch;">
+        <div class="box key tight" style="margin:0;font-size:28px;padding:9px 18px;">
+          <span class="label">“左值”是什么意思</span>
+          赋值号左边能放东西的表达式。它有<strong>名字、有确定的存储单元</strong>：<code class="inline">a</code>、<code class="inline">arr[2]</code>、<code class="inline">*p</code> 都是左值；<code class="inline">10</code>、<code class="inline">a + b</code> 没有存储单元，不是左值。
+        </div>
+        <div class="box tip tight" style="margin:0;font-size:28px;padding:9px 18px;">
+          <span class="label">一句判据</span>
+          能取地址的就是左值。所以 <code class="inline">&amp;</code> 只能作用在左值上，这也解释了 <code class="inline">scanf</code> 为什么非加 <code class="inline">&amp;</code> 不可。
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:10px;">
+        <span class="label">口径</span>
+        变量的地址在程序运行期间<strong>不变</strong>，变的是它里面的值。所以指针一旦指对，可以长期使用；但变量一旦出作用域（如函数返回），指针就立刻失效。
+      </div>
+    </div>
+  </section>
+
+  <!-- * 的两副面孔 -->
+<section class="slide" data-g="二、取地址与解引用" data-t="解引用运算：*p 的读写">
+    <style>.slide[data-t="解引用运算：*p 的读写"] .s-body{display:flex;flex-direction:column;}</style>
+    <div class="s-title">解引用运算：*p 的读写</div>
+    <div class="s-body">
+      <div class="cmp2" style="margin-top:0;">
+        <div class="pane">
+          <div class="cap">① 出现在赋值号右边：读取</div>
+<pre class="code"><span class="kw">int</span> num = <span class="num">30</span>, v;
+<span class="kw">int</span> *p = &amp;num;
+
+v = *p;        <span class="cmt">/* v 得到 30 */</span></pre>
+          <p>先按 p 中的地址找到 num，再取出其中的值。这一步只读，num 不变。</p>
+        </div>
+        <div class="pane orange">
+          <div class="cap">② 出现在赋值号左边：写入</div>
+<pre class="code"><span class="kw">int</span> num = <span class="num">30</span>;
+<span class="kw">int</span> *p = &amp;num;
+
+*p = <span class="num">100</span>;      <span class="cmt">/* num 变为 100 */</span></pre>
+          <p>先按 p 中的地址找到 num，再把 100 写入那块单元。p 本身的值不变。</p>
+        </div>
+      </div>
+      <div class="s-sub blue" style="margin-top:8px;">同一个单元的两种访问方式</div>
+      <div class="eqrow" style="margin-top:2px;">
+        <div class="eqcell">
+          <div class="q">num = 100;</div>
+          <div class="a"><strong>直接访问</strong>：用变量名找到存储单元</div>
+        </div>
+        <div class="eqcell on">
+          <div class="q">*p = 100;</div>
+          <div class="a"><strong>间接访问</strong>：先读 p 中的地址，再按地址找到单元</div>
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:6px;font-size:30px;">
+        <span class="label">同一个星号，两种身份</span>
+        声明里的 <code class="inline">int *p;</code> 是<strong>声明符</strong>，只在编译期标记类型；表达式里的 <code class="inline">*p</code> 是<strong>解引用运算符</strong>，单目运算，运行时真的去访问内存。<code class="inline">*p = 100</code> 与 <code class="inline">num = 100</code> 访问的是<strong>同一块存储单元</strong>：两个写法都是左值，指的是同一个对象，执行效果完全相同。
+      </div>
+    </div>
+  </section>
+
+  <!-- 演示：*p = 100 改的是哪块内存 -->
+<section class="slide has-demo" data-g="二、取地址与解引用" data-t="演示：*p = 100 改的是哪块内存">
+    <div class="s-title">演示：*p = 100 到底改了谁</div>
+    <div class="s-body">
+      <div class="demo" data-demo="deref" data-hint="点击“下一步”，逐条执行左侧语句，注意右侧哪个格子在变。">
+        <div class="demo-head">
+          <div class="demo-title">逐条执行</div>
+          <div>
+            <button class="demo-btn ghost" data-act="prev">上一步</button>
+            <button class="demo-btn" data-act="next">下一步</button>
+            <button class="demo-btn ghost" data-act="reset">重置</button>
+          </div>
+        </div>
+        <div class="demolay" style="grid-template-columns:612px 1fr;gap:30px;align-items:center;">
+          <div class="cview" style="font-size:25px;line-height:1.55;">
+            <div class="ttl">main.c</div>
+            <div class="cl"><span class="kw">int</span> num = <span class="num">30</span>;</div>
+            <div class="cl"><span class="kw">int</span> *p;              <span class="cmt">/* 未初始化 */</span></div>
+            <div class="cl">p = &amp;num;            <span class="cmt">/* p 指向 num */</span></div>
+            <div class="cl">*p = <span class="num">100</span>;           <span class="cmt">/* 改的是 num */</span></div>
+            <div class="cl">printf(<span class="str">"%d"</span>, num);   <span class="cmt">/* 输出 100 */</span></div>
+          </div>
+          <div class="mem" style="gap:0;margin:0;justify-content:flex-start;">
+            <div class="mcol">
+              <div class="maddr">0x61FE44</div>
+              <div class="mbox" id="dr-num">30</div>
+              <div class="mname">num</div>
+              <div class="mtype">int</div>
+            </div>
+            <div class="tie" id="dr-tie" style="width:210px;">
+              <span class="tie-t">p 指向 num</span>
+              <i class="tie-l"></i>
+            </div>
+            <div class="mcol">
+              <div class="maddr">0x61FE48</div>
+              <div class="mbox" id="dr-p" style="font-size:24px;">?</div>
+              <div class="mname">p</div>
+              <div class="mtype">int *</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note"></div>
+        <div class="demo-ctl"><span class="demo-prog"></span></div>
+      </div>
+      <div class="box red tight" style="margin-top:8px;">
+        <span class="label">要看清的一点</span>
+        整场演示里 <strong>p 中存的地址从未变过</strong>，一直是 <code class="inline">0x61FE44</code>。变的只是它指向的那只格子。这种先取地址、再按地址访问的方式称为<strong>间接访问</strong>。
+      </div>
+    </div>
+  </section>
+
+  <!-- 把地址打印出来 -->
+<section class="slide" data-g="二、取地址与解引用" data-t="把地址打印出来">
+    <div class="s-title">把地址打印出来看</div>
+    <div class="s-body">
+      <div class="two" style="align-items:start;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:29px;"><span class="kw">int</span> a = <span class="num">10</span>;
+<span class="kw">int</span> *pa = &amp;a;
+
+printf(<span class="str">"%d\n"</span>, a);    <span class="cmt">/* 10 */</span>
+printf(<span class="str">"%d\n"</span>, *pa);  <span class="cmt">/* 10 */</span>
+printf(<span class="str">"%p\n"</span>, &amp;a);   <span class="cmt">/* 地址 */</span>
+printf(<span class="str">"%p\n"</span>, pa);   <span class="cmt">/* 同上一行 */</span>
+printf(<span class="str">"%p\n"</span>, &amp;pa);  <span class="cmt">/* 另一个 */</span></pre>
+        </div>
+        <div>
+          <div class="s-sub">三类值得分清</div>
+          <table class="tb" style="margin-top:0;">
+            <thead><tr><th>写法</th><th>意思</th></tr></thead>
+            <tbody>
+              <tr><th>a</th><td>格子里的值，10</td></tr>
+              <tr><th>*pa</th><td>a 的值，10（与上一行相同）</td></tr>
+              <tr><th>&amp;a</th><td>a 的地址</td></tr>
+              <tr><th>pa</th><td>也是 a 的地址，与 &amp;a 相同</td></tr>
+              <tr><th>&amp;pa</th><td>指针变量自己也有地址，与 a 的<strong>不同</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="box tip tight" style="margin-top:8px;">
+        <span class="label">两个实用结论</span>
+        ① <code class="inline">pa == &amp;a</code> 恒成立，这是指针"指对了"的判据；
+        ② <code class="inline">&amp;pa</code> 与 <code class="inline">&amp;a</code> 一定不同，因为指针变量自身也占用存储单元。用 <code class="inline">%p</code> 打印地址，<code class="inline">%x</code> 只适合看十六进制数值。
+      </div>
+    </div>
+  </section>
+
+  <!-- 随堂检测：判断四种说法 -->
+<section class="slide" data-g="二、取地址与解引用" data-t="随堂检测：判断四种说法">
+    <div class="s-title">随堂检测：判断四种说法</div>
+    <div class="s-body">
+      <div class="box tight" style="margin-top:0;">
+        <span class="label">已知</span>
+        <code class="inline">int num = 30;</code>　<code class="inline">int *p = &amp;num;</code>
+      </div>
+      <table class="tb" style="margin-top:8px;">
+        <thead><tr><th style="width:44%">说法</th><th style="width:12%">判断</th><th>理由</th></tr></thead>
+        <tbody>
+          <tr><th><code class="inline">*p</code> 的值是 30</th><td class="c-green">对</td><td>p 指向 num，解引用取出的就是 num 的值</td></tr>
+          <tr><th><code class="inline">p</code> 的值是 30</th><td class="c-red">错</td><td>p 的值是 num 的<strong>地址</strong>，不是 30</td></tr>
+          <tr><th><code class="inline">&amp;p == &amp;num</code></th><td class="c-red">错</td><td>指针变量自己也有存储单元，地址不同</td></tr>
+          <tr><th><code class="inline">*p = 50;</code> 之后 num 是 50</th><td class="c-green">对</td><td>两个名字指向同一只格子，一处改、处处变</td></tr>
+        </tbody>
+      </table>
+      <div class="box key tight">
+        <span class="label">判据</span>
+        凡是问"值"的，先问是<strong>谁的</strong>值：<code class="inline">p</code> 的值是地址，<code class="inline">*p</code> 的值才是数据。
+      </div>
+      <div style="margin-top:10px;">
+        <button class="qbtn" data-q="q1a">看解析</button>
+        <div class="qans" id="q1a">
+          <div class="qans-t">为什么第 4 条容易判断错</div>
+          <p>常见误解是把 <code class="inline">*p = 50</code> 理解成"把 50 存进 p"。实际执行顺序是：先按 p 里的地址找到格子，再把 50 写进去。<strong>p 自己一个字节都没变。</strong></p>
+          <p>验证方法：在 <code class="inline">*p = 50;</code> 前后各打一次 <code class="inline">printf("%p", p)</code>，会看到两次输出完全相同，即地址未变，变的是它指向的内容。</p>
+          <p>这里容易混淆的一点是：<strong>名字不动，内容才动。</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三种初始化方式 -->
+<section class="slide" data-g="三、初始化与常见的坑" data-t="三种初始化方式">
+    <div class="s-title">三种初始化方式</div>
+    <div class="s-body">
+      <div class="grid c3" style="margin-top:0;">
+        <div class="card">
+          <h4><span class="ico">1</span>指向变量</h4>
+<pre class="code" style="font-size:26px;line-height:1.34;margin:6px 0;"><span class="kw">int</span> num = <span class="num">10</span>;
+<span class="kw">int</span> *p = &amp;num;</pre>
+          <p>最常用。取到地址的同时就完成了初始化。</p>
+        </div>
+        <div class="card green">
+          <h4><span class="ico">2</span>指向数组首元素</h4>
+<pre class="code" style="font-size:26px;line-height:1.34;margin:6px 0;"><span class="kw">int</span> a[<span class="num">5</span>];
+<span class="kw">int</span> *p = a;      <span class="cmt">/* = &amp;a[0] */</span></pre>
+          <p>数组名就是首元素地址。下一讲整讲都在展开这一句。</p>
+        </div>
+        <div class="card orange">
+          <h4><span class="ico">3</span>指向空</h4>
+<pre class="code" style="font-size:26px;line-height:1.34;margin:6px 0;"><span class="kw">int</span> *p = <span class="kw">NULL</span>;
+<span class="cmt">/* 或 p = 0; */</span></pre>
+          <p>暂时没有目标时用。<code class="inline">NULL</code> 表示"明确地不指向任何地方"。</p>
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:12px;">
+        <span class="label">唯一的硬要求</span>
+        指针在<strong>被解引用之前</strong>必须有一个确定的、有效的目标。做得到就安全，做不到就是野指针。
+      </div>
+      <div class="box red tight">
+        <span class="label">写法对比</span>
+        <code class="inline">int *p = &amp;num;</code> ✓　　<code class="inline">int *p; p = &amp;num;</code> ✓　　<code class="inline">int *p = num;</code> ✗（类型不匹配，把 10 当地址）　　<code class="inline">*p = &amp;num;</code> ✗（把地址写进了 num 的格子）
+      </div>
+    </div>
+  </section>
+
+  <!-- 错误一：野指针 -->
+<section class="slide" data-g="三、初始化与常见的坑" data-t="错误一：野指针">
+    <div class="s-title">错误一：野指针</div>
+    <div class="s-body">
+      <div class="two narrow" style="align-items:start;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:28px;line-height:1.38;"><span class="kw">int</span> *p;      <span class="cmt">/* 未初始化 */</span>
+*p = <span class="num">10</span>;    <span class="cmt">/* 往未知地址写 */</span></pre>
+          <div class="box red tight" style="margin-top:10px;">
+            <span class="label">后果</span>
+            轻则触发<strong>段错误</strong>，程序终止，重则悄悄写坏别的变量或程序的返回地址。
+          </div>
+          <div class="s-sub green" style="margin-top:12px;">改法：先给目标，再解引用</div>
+<pre class="code" style="margin-top:6px;font-size:26px;line-height:1.36;"><span class="kw">int</span> score = <span class="num">95</span>;
+<span class="kw">int</span> *p = &amp;score;   <span class="cmt">/* 指对了 */</span>
+*p = <span class="num">88</span>;            <span class="cmt">/* 改的是 score */</span></pre>
+        </div>
+        <div>
+          <div class="s-sub">为什么危险</div>
+          <div class="box tight" style="margin-top:0;">
+            局部变量分配在栈上，未初始化时里面是<strong>上一次调用留下的垃圾数据</strong>。这个值被当作地址使用，指向哪儿完全随机：轻则立即出错，重则悄悄改写别的变量，<strong>不报错、不复现、难定位</strong>。
+          </div>
+          <div class="box tip tight">
+            <span class="label">防御 · 两条</span>
+            ① 定义时就初始化，让它指向一个<strong>已经存在的变量</strong>；② 一时指不了就赋 <code class="inline">NULL</code>，用之前先判空。
+          </div>
+          <div class="box tight">
+            <span class="label">举个例子</span>
+            垃圾值若恰好是 <code class="inline">0x00000010</code>，写入就落进系统保留区，立刻段错误；若恰好是另一个变量的地址，那个变量就被悄悄改了。
+          </div>
+        </div>
+      </div>
+
+      <div class="box key tight" style="margin-top:6px;">
+        <span class="label">结论</span>
+        <strong>野指针并非指向了错误的位置，而是尚未指向任何目标。</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- 错误二：类型不匹配 -->
+<section class="slide" data-g="三、初始化与常见的坑" data-t="错误二：类型不匹配">
+    <div class="s-title">错误二：类型不匹配</div>
+    <div class="s-body">
+      <div class="two" style="align-items:start;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:28px;line-height:1.38;"><span class="kw">double</span> d = <span class="num">3.14</span>;
+<span class="kw">int</span> *p = &amp;d;   <span class="cmt">/* 类型不符 */</span>
+printf(<span class="str">"%d\n"</span>, *p);</pre>
+          <div class="box red tight" style="margin-top:8px;">
+            <span class="label">输出</span>
+            一个<strong>完全无意义</strong>的整数。gcc 会给出 <code class="inline">incompatible pointer type</code> 警告，强制转换后连警告都没了，错得更隐蔽。
+          </div>
+        </div>
+        <div>
+          <div class="s-sub">原因：类型决定解读方式</div>
+          <div class="mem" style="margin-top:0;gap:10px;">
+            <div class="mcol narrow">
+              <div class="maddr">double 的 8 字节</div>
+              <div class="mbox" style="width:300px;font-size:22px;">3.14 的二进制</div>
+              <div class="mname">d</div>
+            </div>
+          </div>
+          <div class="box tight" style="margin-top:10px;">
+            <code class="inline">int *</code> 只说"读 4 个字节当整数"。它只会读走前 4 个字节，把浮点的位模式按整数解释，结果与原浮点值无关。
+          </div>
+          <div class="box tight">
+            <code class="inline">double *</code> 说"读 8 个字节按 IEEE 754 解释"。同一段内存，读法不同，结果就不同。
+          </div>
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:8px;">
+        <span class="label">规则</span>
+        指针类型必须与被指对象的类型<strong>完全一致</strong>（<code class="inline">void *</code> 是唯一例外，它表示"暂不指定类型"，用前必须转换回来）。
+      </div>
+    </div>
+  </section>
+
+  <!-- 错误三：空指针 -->
+<section class="slide" data-g="三、初始化与常见的坑" data-t="错误三：空指针">
+    <div class="s-title">错误三：空指针可以比较，不能解引用</div>
+    <div class="s-body">
+      <div class="two wide" style="align-items:start;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:28px;line-height:1.38;"><span class="kw">int</span> *p = <span class="kw">NULL</span>;
+
+<span class="kw">if</span> (p == <span class="kw">NULL</span>)          <span class="cmt">/* ✓ 判断 */</span>
+    printf(<span class="str">"暂无目标\n"</span>);
+
+<span class="kw">if</span> (p)                    <span class="cmt">/* ✓ 同上，简写 */</span>
+    printf(<span class="str">"有目标\n"</span>);
+
+printf(<span class="str">"%d"</span>, *p);           <span class="cmt">/* ✗ 未定义行为 */</span></pre>
+        </div>
+        <div>
+          <div class="s-sub">NULL 是什么</div>
+          <div class="box tight" style="margin-top:0;">
+            <code class="inline">NULL</code> 是值为 <strong>0</strong> 的地址。操作系统保证 0 号地址<strong>不存放有效数据</strong>，所以它是安全的"空标记"。
+          </div>
+          <div class="box tip tight">
+            <span class="label">正确的用法</span>
+            函数查不到结果时<strong>返回 NULL</strong>，调用者先判空再用。6.3 里 <code class="inline">findFirst</code> 返回 <code class="inline">NULL</code> 即采用这一做法。
+          </div>
+          <div class="box red tight">
+            <span class="label">为什么"不能解引用"</span>
+            0 号地址不映射任何数据，读它是<strong>未定义行为</strong>：常见表现是段错误，但也可能被编译器优化掉，或者在有些平台上毫无反应。<strong>没崩，不等于写对了</strong>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三个相似但语义不同的程序 -->
+<section class="slide dense" data-g="三、初始化与常见的坑" data-t="三个相似但语义不同的程序">
+    <div class="s-title">三个相似但语义不同的程序</div>
+    <div class="s-body">
+      <div class="cmp2" style="grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:0;">
+        <div class="pane green">
+          <div class="cap">A：交换指针的指向</div>
+<pre class="code" style="font-size:22px;line-height:1.30;"><span class="kw">int</span> *p1=&amp;a, *p2=&amp;b;
+<span class="kw">int</span> *p;
+<span class="kw">if</span> (a &lt; b) {
+    p = p1;
+    p1 = p2;
+    p2 = p;
+}</pre>
+          <p><strong>a、b 的值不变</strong>，只是 p1、p2 换了指向。常用于"按顺序访问"。</p>
+        </div>
+        <div class="pane">
+          <div class="cap">B：交换所指变量的值</div>
+<pre class="code" style="font-size:22px;line-height:1.30;"><span class="kw">int</span> *p1=&amp;a, *p2=&amp;b;
+<span class="kw">int</span> t;
+<span class="kw">if</span> (a &lt; b) {
+    t = *p1;
+    *p1 = *p2;
+    *p2 = t;
+}</pre>
+          <p><strong>a、b 的值真的互换</strong>，指针指向没动。这是真正的交换。</p>
+        </div>
+        <div class="pane red">
+          <div class="cap">C：p 未初始化</div>
+<pre class="code" style="font-size:22px;line-height:1.30;"><span class="kw">int</span> *p1=&amp;a, *p2=&amp;b;
+<span class="kw">int</span> *p;
+<span class="kw">if</span> (a &lt; b) {
+    *p = *p1;
+    *p1 = *p2;
+    *p2 = *p;
+}</pre>
+          <p><strong>野指针写入</strong>。语法合法，编译器不报错，运行时行为不确定。</p>
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:10px;">
+        <span class="label">三者的差别在星号的位置</span>
+        带星号交换的是<strong>值</strong>，不带星号交换的是<strong>指向</strong>；C 版的 p 没有有效目标，写入位置不确定。
+      </div>
+      <div class="box key tight">
+        <span class="label">判据</span>
+        看 <code class="inline">=</code> 左边是 <code class="inline">p</code> 还是 <code class="inline">*p</code>：改 <code class="inline">p</code> 是改门牌，改 <code class="inline">*p</code> 是改屋里的人。
+      </div>
+    </div>
+  </section>
+
+  <!-- 传值与传址：swap 的两个版本 -->
+<section class="slide" data-g="四、指针作函数参数" data-t="传值与传址：swap 的两个版本">
+    <div class="s-title">回到开头的难题：传值与传址</div>
+    <div class="s-body">
+      <div class="cmp2" style="margin-top:0;">
+        <div class="pane red">
+          <div class="cap">✗ 传值：交换的是复印件</div>
+<pre class="code" style="font-size:30px;line-height:1.36;"><span class="kw">void</span> swap(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">int</span> t = a; a = b; b = t;
+}
+swap(x, y);   <span class="cmt">/* x、y 不变 */</span></pre>
+          <p>形参 a、b 是 x、y 的副本，交换副本对原件毫无影响。函数返回，副本销毁。</p>
+        </div>
+        <div class="pane green">
+          <div class="cap">✓ 传址：交换的是原件</div>
+<pre class="code" style="font-size:30px;line-height:1.36;"><span class="kw">void</span> swap(<span class="kw">int</span> *pa, <span class="kw">int</span> *pb) {
+    <span class="kw">int</span> t = *pa;
+    *pa = *pb; *pb = t;
+}
+swap(&amp;x, &amp;y);   <span class="cmt">/* x、y 真的换 */</span></pre>
+          <p>形参 pa、pb 仍然是副本，但复制的是<strong>地址</strong>。顺着地址找到的，正是 x 和 y 本人。</p>
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:10px;">
+        <span class="label">关键的一步</span>
+        值传递机制<strong>并未改变</strong>，pa 依然是 &amp;x 的副本。变的只是：这次复制过来的东西，恰好是"通往原件的位置"。
+      </div>
+    </div>
+  </section>
+
+  <!-- 演示：swap 中谁在动 -->
+<section class="slide has-demo" data-g="四、指针作函数参数" data-t="演示：swap 中谁在动">
+    <div class="s-title">演示：swap 里到底谁在动</div>
+    <div class="s-body">
+      <div class="demo" data-demo="swap" data-hint="点击“下一步”，注意 swap 的栈帧何时建立、何时释放，以及 pa、pb 存的是谁。">
+        <div class="demo-head">
+          <div class="demo-title">调用 swap(&amp;x, &amp;y)</div>
+          <div>
+            <button class="demo-btn ghost" data-act="prev">上一步</button>
+            <button class="demo-btn" data-act="next">下一步</button>
+            <button class="demo-btn ghost" data-act="reset">重置</button>
+          </div>
+        </div>
+        <div class="demolay" style="grid-template-columns:470px 1fr;gap:24px;align-items:start;">
+          <div class="cview" style="font-size:22px;line-height:1.3;">
+            <div class="ttl">swap.c</div>
+            <div class="cl"><span class="kw">void</span> swap(<span class="kw">int</span> *pa, <span class="kw">int</span> *pb) {</div>
+            <div class="cl">    <span class="kw">int</span> t = *pa;</div>
+            <div class="cl">    *pa = *pb;</div>
+            <div class="cl">    *pb = t;</div>
+            <div class="cl">}</div>
+            <div class="cl"><span class="kw">int</span> main(<span class="kw">void</span>) {</div>
+            <div class="cl">    <span class="kw">int</span> x = <span class="num">7</span>, y = <span class="num">11</span>;</div>
+            <div class="cl">    swap(&amp;x, &amp;y);</div>
+            <div class="cl">    printf(<span class="str">"%d %d"</span>, x, y);</div>
+            <div class="cl">}</div>
+          </div>
+          <div>
+            <div class="frame fx" id="sw-fmain">
+              <div class="ftag">主调函数 main <span class="fh">调用前建立，返回后才释放</span></div>
+              <div class="frow">
+                <div class="fcell" id="sw-xc">
+                  <div class="fa">0x61FE44</div>
+                  <div class="fb" id="sw-x">7</div>
+                  <div class="fn">x</div>
+                </div>
+                <div class="fcell" id="sw-yc">
+                  <div class="fa">0x61FE48</div>
+                  <div class="fb" id="sw-y">11</div>
+                  <div class="fn">y</div>
+                </div>
+              </div>
+            </div>
+            <div class="tiecol" id="sw-tie" style="opacity:0;">
+              <div class="tl"><span class="ar">↓</span></div>
+              <div class="tl"><span class="ar">↓</span></div>
+              <div></div>
+            </div>
+            <div class="frame fx off" id="sw-fswap">
+              <div class="ftag">被调函数 swap <span class="fh" id="sw-state">尚未调用</span></div>
+              <div class="frow">
+                <div class="fcell" id="sw-pac">
+                  <div class="fa">0x61FE50</div>
+                  <div class="fb sm" id="sw-pa">—</div>
+                  <div class="fn">pa</div>
+                </div>
+                <div class="fcell" id="sw-pbc">
+                  <div class="fa">0x61FE54</div>
+                  <div class="fb sm" id="sw-pb">—</div>
+                  <div class="fn">pb</div>
+                </div>
+                <div class="fcell" id="sw-tc">
+                  <div class="fa">0x61FE58</div>
+                  <div class="fb" id="sw-t">—</div>
+                  <div class="fn">t</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note"></div>
+        <div class="demo-ctl"><span class="demo-prog"></span></div>
+      </div>
+      <div class="box red tight" style="margin-top:6px;">
+        <strong>观察重点</strong>　pa、pb 中的地址一步都没变；返回时 swap 栈帧被释放，x、y 已经改好。
+      </div>
+    </div>
+  </section>
+
+  <!-- 带回不是返回 -->
+<section class="slide" data-g="四、指针作函数参数" data-t="带回不是返回">
+    <div class="s-title">"带回"与"返回"的区别</div>
+    <div class="s-body">
+      <div class="cmp2" style="margin-top:0;">
+        <div class="pane red">
+          <div class="cap">✗ 不准确的说法</div>
+          <p style="font-size:30px;color:#c0392b;font-weight:700;line-height:1.5;">"指针让函数可以返回多个值。"</p>
+          <p>这句话会带来两个后续误解：以为 <code class="inline">return</code> 能写多个表达式；以为指针改变了函数的返回机制。</p>
+        </div>
+        <div class="pane green">
+          <div class="cap">✓ 准确的说法</div>
+          <p style="font-size:30px;color:#2e8b57;font-weight:700;line-height:1.5;">"指针让函数能把结果写回调用者的变量。"</p>
+          <p>C 的函数<strong>始终只返回一个值</strong>（也可以返回 <code class="inline">void</code>）。多出来的结果，是通过参数里的地址<strong>写回去</strong>的。</p>
+        </div>
+      </div>
+      <table class="tb" style="margin-top:10px;">
+        <thead><tr><th style="width:26%">途径</th><th>机制</th><th style="width:30%">典型场景</th></tr></thead>
+        <tbody>
+          <tr><th>return</th><td>把值复制一份交回调用处，函数随即结束</td><td>求最大值、返回成功与否</td></tr>
+          <tr><th>指针参数</th><td>把结果写入调用者给的地址，函数可以继续运行</td><td>交换、求根、同时带回值与位置</td></tr>
+        </tbody>
+      </table>
+      <div class="box key tight" style="margin-top:8px;">
+        <span class="label">常用分工</span>
+        常见的分工是：<strong>用 <code class="inline">return</code> 报告状态，用指针参数带回数据</strong>。下一节的求根函数就是这个结构。
+      </div>
+    </div>
+  </section>
+
+  <!-- 例：一元二次方程求根 -->
+<section class="slide dense" data-g="四、指针作函数参数" data-t="例：一元二次方程求根">
+    <div class="s-title">例：一元二次方程求根</div>
+    <div class="s-body">
+      <div class="two" style="grid-template-columns:750px 1fr;gap:28px;align-items:start;">
+        <div>
+<pre class="code" style="margin-top:0;font-size:25px;line-height:1.26;"><span class="kw">int</span> func(<span class="kw">float</span> a, <span class="kw">float</span> b, <span class="kw">float</span> c,
+         <span class="kw">float</span> <span class="hl-b">*p1</span>, <span class="kw">float</span> <span class="hl-b">*p2</span>) {
+    <span class="kw">float</span> delta = b*b - <span class="num">4</span>*a*c;    <span class="cmt">/* 判别式 */</span>
+    <span class="kw">float</span> root;                   <span class="cmt">/* 开方结果 */</span>
+    <span class="kw">if</span> (delta &lt; <span class="num">0</span>)
+        <span class="kw">return</span> <span class="num">0</span>;                <span class="cmt">/* 无实根 */</span>
+    root = sqrt(delta);          <span class="cmt">/* 开方一次 */</span>
+    <span class="hl-b">*p1</span> = (-b + root) / (<span class="num">2</span>*a);   <span class="cmt">/* 写 x1 */</span>
+    <span class="hl-b">*p2</span> = (-b - root) / (<span class="num">2</span>*a);   <span class="cmt">/* 写 x2 */</span>
+    <span class="kw">return</span> <span class="num">1</span>;                    <span class="cmt">/* 有实根 */</span>
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">float</span> a, b, c, x1, x2;
+    scanf(<span class="str">"%f%f%f"</span>, &amp;a, &amp;b, &amp;c);
+    <span class="kw">if</span> (func(a, b, c, <span class="hl">&amp;x1</span>, <span class="hl">&amp;x2</span>))  <span class="cmt">/* 有根 */</span>
+        printf(<span class="str">"%.2f %.2f\n"</span>, x1, x2);
+    <span class="kw">else</span>
+        printf(<span class="str">"无实根\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </div>
+        <div>
+          <div class="s-sub">两个出口，各司其职</div>
+          <table class="tb" style="margin-top:0;">
+            <thead><tr><th>出口</th><th>带走了什么</th></tr></thead>
+            <tbody>
+              <tr><th>return</th><td>根的<strong>个数</strong>（1 或 0）</td></tr>
+              <tr><th>*p1</th><td>第一个根的值</td></tr>
+              <tr><th>*p2</th><td>第二个根的值</td></tr>
+            </tbody>
+          </table>
+          <div class="box tip tight" style="margin-top:8px;">
+            <span class="label">调用处</span>
+            实参必须写 <code class="inline">&amp;x1, &amp;x2</code>，函数才有地方写回。
+          </div>
+          <div class="legend" style="margin-top:8px;flex-direction:column;align-items:flex-start;gap:5px;font-size:26px;">
+            <span class="lg"><code class="hl">&amp;x1</code> 实参：把地址交出去</span>
+            <span class="lg"><code class="hl-b">*p1</code> 形参：<code class="hl-b">float *</code> 类型，变量名 p1</span>
+          </div>
+          <div class="box warn tight">
+            <span class="label">易错</span>
+            形参写成 <code class="inline">float p1</code>（漏星号）→ 实参 <code class="inline">&amp;x1</code> 是 <code class="inline">float *</code>，<strong>类型不匹配</strong>，编译就报错；就算强转过去，改的也只是副本。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 例：求下一秒 -->
+<section class="slide" data-g="四、指针作函数参数" data-t="例：求下一秒">
+    <div class="s-title">例：求下一秒的时间</div>
+    <div class="s-body">
+      <div class="box tight" style="margin-top:0;">
+        <span class="label">任务</span>
+        输入 <code class="inline">h:m:s</code>，调用 <code class="inline">increment()</code> 求下一秒。三个结果都要带回，三个形参都得是指针。
+      </div>
+      <div class="two" style="margin-top:10px;align-items:start;grid-template-columns:1.16fr 0.84fr;">
+        <div>
+          <div class="s-sub">函数：折成秒，加一，再拆回</div>
+<pre class="code" style="margin-top:0;font-size:25px;line-height:1.34;"><span class="kw">void</span> increment(<span class="kw">int</span> <span class="hl-b">*ph</span>, <span class="kw">int</span> <span class="hl-b">*pm</span>, <span class="kw">int</span> <span class="hl-b">*ps</span>) {
+    <span class="kw">int</span> t;
+    t = <span class="hl-b">*ph</span>*<span class="num">3600</span> + <span class="hl-b">*pm</span>*<span class="num">60</span> + <span class="hl-b">*ps</span>;
+    t++;
+    <span class="hl-b">*ph</span> = t / <span class="num">3600</span>;
+    <span class="hl-b">*pm</span> = t % <span class="num">3600</span> / <span class="num">60</span>;
+    <span class="hl-b">*ps</span> = t % <span class="num">3600</span> % <span class="num">60</span>;
+}</pre>
+          <p class="tiny">折成秒再拆回，59→60 的进位由除法与取余自动完成，不需要一串 <code class="inline">if</code>。</p>
+          <div class="box warn tight">
+            <span class="label">边界</span>
+            <code class="inline">23:59:59</code> 加一秒变成 <code class="inline">24:0:0</code>，本页代码<strong>不处理跨天</strong>。
+          </div>
+        </div>
+        <div>
+          <div class="s-sub blue">调用：三个地址一起交进去</div>
+<pre class="code" style="margin-top:0;font-size:25px;line-height:1.34;"><span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> h, m, s;
+    scanf(<span class="str">"%d:%d:%d"</span>, &amp;h, &amp;m, &amp;s);
+    increment(<span class="hl">&amp;h</span>, <span class="hl">&amp;m</span>, <span class="hl">&amp;s</span>);
+    printf(<span class="str">"%d:%d:%d\n"</span>, h, m, s);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          <div class="box key tight">
+            <span class="label">为什么要传地址</span>
+            三个结果都要出去，<code class="inline">return</code> 只够一个。三个形参都是指针，才能把三个新值分别写回 <code class="inline">h、m、s</code>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 动手时刻：三个任务 -->
+<section class="slide" data-g="四、指针作函数参数" data-t="动手时刻：三个任务">
+    <div class="s-title">动手时刻：三个任务</div>
+    <div class="s-body"><style>
+      .slide[data-t="动手时刻：三个任务"] .card{padding:14px 18px;}
+      .slide[data-t="动手时刻：三个任务"] .card pre{margin:6px 0;font-size:25px;line-height:1.28;}
+      .slide[data-t="动手时刻：三个任务"] .card h4{margin-bottom:6px;}
+      .slide[data-t="动手时刻：三个任务"] .card p{font-size:25px;line-height:1.45;}
+      .slide[data-t="动手时刻：三个任务"] .box{padding:9px 22px;margin:9px 0;line-height:1.45;font-size:28px;}
+      .slide[data-t="动手时刻：三个任务"] .grid{margin-top:0;}
+    </style>
+      <div class="grid c3" style="margin-top:0;">
+        <div class="card">
+          <h4><span class="ico">1</span>最值与位置</h4>
+<pre class="code" style="font-size:21px;line-height:1.26;margin:4px 0;"><span class="kw">void</span> findMaxMin(<span class="kw">double</span> score1,
+   <span class="kw">double</span> score2,
+   <span class="kw">double</span> score3,
+   <span class="kw">double</span> *pmax,
+   <span class="kw">double</span> *pmin);</pre>
+          <p>输入三个成绩，带回最高分与最低分。指针形参习惯加 <code class="inline">p</code> 前缀：<code class="inline">pmax</code>、<code class="inline">pmin</code>。</p>
+        </div>
+        <div class="card orange">
+          <h4><span class="ico">2</span>账户模拟</h4>
+<pre class="code" style="font-size:21px;line-height:1.26;margin:4px 0;"><span class="kw">void</span> deposit(<span class="kw">double</span> *balance,
+             <span class="kw">double</span> amount);
+<span class="kw">int</span> withdraw(<span class="kw">double</span> *balance,
+             <span class="kw">double</span> amount);</pre>
+          <p>存款直接改余额；取款先判断余额够不够，用返回值报告成功与否，余额通过指针改。</p>
+        </div>
+        <div class="card green">
+          <h4><span class="ico">3</span>进阶：数组统计</h4>
+<pre class="code" style="font-size:21px;line-height:1.26;margin:4px 0;"><span class="kw">void</span> stat(<span class="kw">int</span> *scores, <span class="kw">int</span> n,
+   <span class="kw">int</span> *pmax, <span class="kw">int</span> *pmin,
+   <span class="kw">double</span> *pavg);</pre>
+          <p>一次遍历同时求出最大值、最小值和平均值。这道题是 6.2、6.3 的入口，先做出来，后面会顺很多。</p>
+        </div>
+      </div>
+      <div class="box tip tight" style="margin-top:12px;">
+        <span class="label">验收标准</span>
+        ① 形参用指针，实参用 <code class="inline">&amp;</code>；② 被调函数内一律用 <code class="inline">*p</code> 读写；③ 主函数打印的值确实变了。三条均满足即可。
+      </div>
+      <div class="box warn tight">
+        <span class="label">常见错误</span>
+        形参写成了指针，函数里却写 <code class="inline">pmax = &amp;score1;</code>：改的是形参自己存的地址，主调函数的变量一个都不会变。要改目标，必须写 <code class="inline">*pmax = score1;</code>。
+      </div>
+    </div>
+  </section>
+
+  <!-- 随堂检测 -->
+<section class="slide" data-g="收尾" data-t="随堂检测">
+    <div class="s-title">随堂检测</div>
+    <div class="s-body"><style>
+      .slide[data-t="随堂检测"] .qbtn{margin:8px 0 0;}
+      .slide[data-t="随堂检测"] .qans{
+        left:120px;top:130px;transform:none;
+        width:1360px;max-height:600px;font-size:30px;
+      }
+      .slide[data-t="随堂检测"] .qans p{margin:8px 0;}
+    </style>
+      <div class="two" style="align-items:start;">
+        <div>
+          <div class="s-sub">第 1 题</div>
+<pre class="code" style="margin-top:0;font-size:26px;line-height:1.36;"><span class="kw">int</span> a = <span class="num">5</span>, b = <span class="num">9</span>;
+<span class="kw">int</span> *p = &amp;a, *q = &amp;b;
+*p = *q;
+printf(<span class="str">"%d %d\n"</span>, a, b);</pre>
+          <p class="tiny">输出什么？如果改成 <code class="inline">p = q;</code> 再打印 <code class="inline">a、b</code> 呢？</p>
+          <button class="qbtn" data-q="q2a">第 1 题解析</button>
+          <div class="qans" id="q2a">
+            <div class="qans-t">第 1 题：*p = *q 改的是值</div>
+            <p><code class="inline">*p = *q;</code> 把 q 所指的值（9）写进 p 所指的格子（a），于是 a 变成 9，b 仍是 9，输出 <strong>9 9</strong>。</p>
+            <p>若改成 <code class="inline">p = q;</code>，只是 p 改指向 b，a、b 的值都没变，输出 <strong>5 9</strong>。这是"改值"与"改指向"的分水岭。</p>
+          </div>
+        </div>
+        <div>
+          <div class="s-sub blue">第 2 题</div>
+<pre class="code" style="margin-top:0;font-size:26px;line-height:1.36;"><span class="kw">void</span> f(<span class="kw">int</span> x, <span class="kw">int</span> *y) {
+    x = <span class="num">100</span>; *y = <span class="num">200</span>;
+}
+<span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> m = <span class="num">1</span>, n = <span class="num">2</span>;
+    f(m, &amp;n);
+    printf(<span class="str">"%d %d\n"</span>, m, n);
+}</pre>
+          <p class="tiny">输出什么？为什么一个变了、一个没变？</p>
+          <button class="qbtn" data-q="q2b">第 2 题解析</button>
+          <div class="qans" id="q2b">
+            <div class="qans-t">第 2 题：一个函数里的两种传递</div>
+            <p>输出 <strong>1 200</strong>。形参 <code class="inline">x</code> 是 m 的副本，改成 100 只改副本；形参 <code class="inline">y</code> 拿到的是 n 的地址，<code class="inline">*y = 200</code> 直接写在 n 的格子上。</p>
+            <p>两个参数并排放，差别一眼可辨：<strong>形参拿到的是值，就只能改副本；拿到的是地址，才能改到调用者的变量</strong>。</p>
+          </div>
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:16px;">
+        <span class="label">要点</span>
+        <code class="inline">p</code> 存地址、<code class="inline">*p</code> 是数据；改 <code class="inline">p</code> 换指向、改 <code class="inline">*p</code> 换值；指针未初始化时值就不确定，一旦解引用，等于往随机地址写数据。
+      </div>
+    </div>
+  </section>
+
+  <!-- 本讲小结 -->
+<section class="slide" data-g="收尾" data-t="本讲小结">
+    <div class="s-title">本讲小结</div>
+    <div class="s-body">
+      <div class="two" style="align-items:start;">
+        <div>
+          <div class="s-sub">四组易混淆的概念</div>
+          <table class="tb" style="margin-top:0;">
+            <thead><tr><th>概念</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><th>地址</th><td>存储单元的编号，用 <code class="inline">&amp;</code> 取得</td></tr>
+              <tr><th>指针变量</th><td>存放地址的变量，编译成 64 位时占 8 字节</td></tr>
+              <tr><th>解引用</th><td>顺着地址访问目标，写作 <code class="inline">*p</code></td></tr>
+              <tr><th>传址调用</th><td>实参写 <code class="inline">&amp;x</code>，形参写 <code class="inline">int *p</code></td></tr>
+              <tr><th>带回多个结果</th><td>多个指针参数分别写回，返回值报告状态</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="s-sub blue">三类错误</div>
+          <div class="box red tight" style="margin-top:0;">
+            ① 定义后未初始化 → <strong>野指针</strong>：值不确定就是野的，一解引用才写向随机位置<br>
+            ② 指针类型与被指对象不一致 → 读错字节<br>
+            ③ 形参漏写星号 → 退化成普通变量，后果看<strong>实参</strong>：实参传值 <code class="inline">x1</code>，能编译但改的是副本；实参传地址 <code class="inline">&amp;x1</code>，类型不匹配，编译报错
+          </div>
+          <div class="box key tight">
+            <span class="label">要点</span>
+            <code class="inline">p</code> 存地址、<code class="inline">*p</code> 是数据；改 <code class="inline">p</code> 换指向、改 <code class="inline">*p</code> 换值。
+          </div>
+        </div>
+      </div>
+      <div class="box tip tight" style="margin-top:10px;">
+        <span class="label">下一讲</span>
+        指针更主要的用途在<strong>数组</strong>：数组名究竟是什么？为什么 <code class="inline">arr[i]</code> 与 <code class="inline">*(arr+i)</code> 等价？下一讲接着讲。
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- 结束 -->
+<section class="slide end" data-g="收尾" data-t="结束">
+    <div class="end-inner">
+      <h2>谢谢</h2>
+      <p>指针的基本用法 · 第 6 章（一）</p>
+    </div>
+  </section>
+
+
+  <!-- 导航 UI -->
+  <div class="pageinfo"><b id="cur">1</b> / <span id="total">0</span></div>
+
+  <div class="nav">
+    <button class="tocbtn" id="btnCopy" title="复制本页全部代码（按 C 键）">复制代码</button>
+    <button class="tocbtn" id="btnToc" title="目录（按 O 键）">目录</button>
+    <button id="btnPrev" title="上一页（←）">‹</button>
+    <button id="btnNext" title="下一页（→ / 空格）">›</button>
+  </div>
+
+  <div class="keyhint" id="keyhint">← → 翻页　·　空格下一页　·　C 复制代码　·　O 目录　·　B 黑屏</div>
+  <div class="progress" id="progress"></div>
+
+  <div class="toc" id="toc">
+    <button class="toc-close" id="btnTocClose">关闭 ✕</button>
+    <h3>目录</h3>
+    <div class="toc-bar"></div>
+    <div class="toc-list" id="tocList"></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 通用分步演示驱动：上一步 / 下一步 / 连播 / 重置，翻到本页时自动复位 */
+  function bind(root, steps, paint) {
+    var note = root.querySelector('.demo-note');
+    var prog = root.querySelector('.demo-prog');
+    var hint = root.getAttribute('data-hint') || '点击“下一步”开始。';
+    var total = steps.length;
+    var idx = -1;
+    var bn = root.querySelector('[data-act="next"]');
+    var bp = root.querySelector('[data-act="prev"]');
+    var br = root.querySelector('[data-act="reset"]');
+    var ba = root.querySelector('[data-act="auto"]');
+    var timer = null;
+
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (ba) { ba.textContent = '连播'; ba.classList.remove('playing'); }
+    }
+
+    function render() {
+      var s = idx >= 0 ? steps[idx] : null;
+      paint(s);
+      if (note) note.textContent = s ? s.note : hint;
+      if (prog) prog.textContent = (idx + 1) + ' / ' + total;
+      if (bp) bp.disabled = (idx < 0);
+      if (bn) bn.disabled = (idx >= total - 1);
+    }
+    if (bn) bn.onclick = function (e) { e.stopPropagation(); stopAuto(); if (idx < total - 1) { idx += 1; render(); } };
+    if (bp) bp.onclick = function (e) { e.stopPropagation(); stopAuto(); if (idx >= 0) { idx -= 1; render(); } };
+    if (br) br.onclick = function (e) { e.stopPropagation(); stopAuto(); idx = -1; render(); };
+    if (ba) ba.onclick = function (e) {
+      e.stopPropagation();
+      if (timer) { stopAuto(); return; }
+      if (idx >= total - 1) { idx = -1; render(); }
+      ba.textContent = '暂停';
+      ba.classList.add('playing');
+      timer = setInterval(function () {
+        if (idx >= total - 1) { stopAuto(); return; }
+        idx += 1; render();
+      }, 1500);
+    };
+
+    root.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    var slide = root;
+    while (slide && String(slide.className).indexOf('slide') < 0) slide = slide.parentNode;
+    if (slide && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (slide.classList.contains('active')) { stopAuto(); idx = -1; render(); }
+      }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+    }
+    render();
+  }
+  window.__bind = bind;
+})();
+
+/* ================= 6_1 演示：解引用 ================= */
+(function () {
+  var root = document.querySelector('[data-demo="deref"]');
+  if (!root || !window.__bind) return;
+  var cols = root.querySelectorAll('.mcol');
+  var cNum = cols[0], cP = cols[1];
+  var vNum = document.getElementById('dr-num');
+  var vP = document.getElementById('dr-p');
+  var tie = document.getElementById('dr-tie');
+  var lines = root.querySelectorAll('.cview .cl');
+
+  var STEPS = [
+    { num: '30', p: '?', line: 1, tie: false, pc: 'bad', nc: '',
+      note: '初始状态：num 中为 30，占 0x61FE44 起的 4 个字节；p 已定义但未初始化，值为残留数据。' },
+    { num: '30', p: '0x61FE44', line: 2, tie: true, pc: 'cur', nc: '',
+      note: '执行 p = &num：把 num 的地址写入 p。从此 p 指向 num，num 的值没变。' },
+    { num: '100', p: '0x61FE44', line: 3, tie: true, pc: '', nc: 'hit',
+      note: '执行 *p = 100：按 p 中的地址找到 num，把 100 写进去。变的是 num，p 仍是 0x61FE44。' },
+    { num: '100', p: '0x61FE44', line: 4, tie: true, pc: '', nc: 'hit',
+      note: 'printf 输出 100。全过程 p 的值一次都没改过，改的只是它指向的那只格子。' }
+  ];
+
+  window.__bind(root, STEPS, function (s) {
+    cNum.className = 'mcol' + (s && s.nc ? ' ' + s.nc : '');
+    cP.className = 'mcol' + (s && s.pc ? ' ' + s.pc : '');
+    if (tie) tie.classList.toggle('on', !!(s && s.tie));
+    for (var i = 0; i < lines.length; i++) {
+      lines[i].classList.toggle('on', !!s && s.line === i);
+    }
+    vNum.textContent = s ? s.num : '30';
+    vP.textContent = s ? s.p : '?';
+  });
+})();
+
+/* ================= 6_1 演示：swap ================= */
+(function () {
+  var root = document.querySelector('[data-demo="swap"]');
+  if (!root || !window.__bind) return;
+
+  var fSwap = document.getElementById('sw-fswap');
+  var state = document.getElementById('sw-state');
+  var tie   = document.getElementById('sw-tie');
+  var vX = document.getElementById('sw-x'), vY = document.getElementById('sw-y');
+  var vPa = document.getElementById('sw-pa'), vPb = document.getElementById('sw-pb');
+  var vT = document.getElementById('sw-t');
+  var cX = document.getElementById('sw-xc'), cY = document.getElementById('sw-yc');
+  var cPa = document.getElementById('sw-pac'), cPb = document.getElementById('sw-pbc');
+  var cT = document.getElementById('sw-tc');
+  var lines = root.querySelectorAll('.cview .cl');
+
+  var STEPS = [
+    { line: 6, x: '7', y: '11', t: '—', fr: 'off', st: '尚未调用', tie: false,
+      note: 'main 建立栈帧：x = 7，y = 11。此时还没有调用 swap。' },
+    { line: 7, x: '7', y: '11', t: '未定', fr: 'on', st: '调用中', tie: true, pc: 'cur',
+      note: '执行 swap(&x, &y)：swap 的栈帧在调用时建立。实参是 &x 与 &y，形参 pa、pb 分别存入这两个地址。' },
+    { line: 1, x: '7', y: '11', t: '7', fr: 'on', st: '调用中', tie: true, pc: 'cur', tc: 'cur',
+      note: '执行 int t = *pa：按 pa 中的地址 0x61FE44 找到 x，取出其中的 7 存入 t。' },
+    { line: 2, x: '11', y: '11', t: '7', fr: 'on', st: '调用中', tie: true, pc: 'cur', xc: 'hit',
+      note: '执行 *pa = *pb：把 pb 所指的 y（11）写入 pa 所指的 x。x 变为 11。' },
+    { line: 3, x: '11', y: '7', t: '7', fr: 'on', st: '调用中', tie: true, pc: 'cur', yc: 'hit',
+      note: '执行 *pb = t：把 t 中的 7 写入 pb 所指的 y。交换完成。' },
+    { line: 4, x: '11', y: '7', t: '—', fr: 'off', st: '已释放', tie: false,
+      note: '函数返回：swap 的栈帧被释放，pa、pb、t 随之消失。x、y 的新值留在 main 的栈帧里。' }
+  ];
+
+  window.__bind(root, STEPS, function (s) {
+    var on = !!(s && s.fr === 'on');
+    fSwap.classList.toggle('off', !on);
+    state.textContent = s ? s.st : '尚未调用';
+    if (tie) tie.style.opacity = (s && s.tie) ? 1 : 0;
+
+    for (var i = 0; i < lines.length; i++) {
+      lines[i].classList.toggle('on', !!s && s.line === i);
+    }
+
+    vX.textContent = s ? s.x : '7';
+    vY.textContent = s ? s.y : '11';
+    vT.textContent = s ? s.t : '—';
+    vPa.textContent = on ? '0x61FE44' : '—';
+    vPb.textContent = on ? '0x61FE48' : '—';
+
+    cX.className = 'fcell' + (s && s.xc ? ' ' + s.xc : '');
+    cY.className = 'fcell' + (s && s.yc ? ' ' + s.yc : '');
+    cPa.className = 'fcell' + (on && s && s.pc ? ' ' + s.pc : '');
+    cPb.className = 'fcell' + (on && s && s.pc ? ' ' + s.pc : '');
+    cT.className = 'fcell' + (s && s.tc ? ' ' + s.tc : '');
+  });
+})();
+
+</script>
+
+<script>
+(function(){
+  var stage   = document.getElementById('stage');
+  var slides  = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total   = slides.length;
+  var cur     = 0;
+  var curEl   = document.getElementById('cur');
+  var bar     = document.getElementById('progress');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var toc     = document.getElementById('toc');
+  var tocList = document.getElementById('tocList');
+  var keyhint = document.getElementById('keyhint');
+
+  document.getElementById('total').textContent = total;
+
+  /* 目录直接从各页的 data-g / data-t 生成，避免手写下标对不上 */
+  var BAR = ['#4a97d4','#e8720c','#2e8b57','#8e44ad','#c0392b','#0f766e','#1a6fb5'];
+  var groups = {};
+  var order  = [];
+
+  slides.forEach(function(s, i){
+    var g = s.getAttribute('data-g');
+    if (!g) return;
+    var t = s.getAttribute('data-t');
+    if (!t){
+      var cls = String(s.className);
+      if (cls.indexOf('cover') >= 0) t = '封面';
+      else if (cls.indexOf('end') >= 0) t = '结束页';
+      else {
+        var el = s.querySelector('.s-title');
+        t = el ? el.textContent.trim() : ('第 ' + (i + 1) + ' 页');
+      }
+    }
+    if (!groups[g]) { groups[g] = []; order.push(g); }
+    groups[g].push({ i:i, t:t });
+  });
+
+  function addGroup(col, k, items){
+    var d = document.createElement('div');
+    d.className = 'toc-group';
+    var gi = order.indexOf(k);
+    d.style.borderTopColor = BAR[gi % BAR.length];
+    var h = document.createElement('div');
+    h.className = 'toc-group-title';
+    h.textContent = k;
+    d.appendChild(h);
+    items.forEach(function(item){
+      var a = document.createElement('a');
+      a.textContent = item.t;
+      a.onclick = function(){ go(item.i); closeToc(); };
+      d.appendChild(a);
+    });
+    col.appendChild(d);
+  }
+
+  /* 列数：知识块多时按组数与页数均衡分列 */
+  var KN = order.filter(function(k){ return k !== '开场' && k !== '收尾'; });
+  var cols = [];
+  var head = order.filter(function(k){ return k === '开场' || k === '收尾'; });
+  if (head.length) cols.push(head);
+  if (KN.length <= 5) {
+    KN.forEach(function(k){ cols.push([k]); });
+  } else {
+    var per = Math.ceil(KN.length / 5);
+    for (var i = 0; i < KN.length; i += per) cols.push(KN.slice(i, i + per));
+  }
+
+  cols.forEach(function(spec){
+    var col = document.createElement('div');
+    col.className = 'toc-col';
+    spec.forEach(function(g){ addGroup(col, g, groups[g]); });
+    tocList.appendChild(col);
+  });
+  tocList.style.gridTemplateColumns = 'repeat(' + Math.max(1, cols.length) + ',1fr)';
+  if (cols.length > 6) tocList.style.columnGap = '8px';
+
+  function resize(){
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.setProperty('--s', s);
+  }
+  window.addEventListener('resize', resize);
+
+  function closeAns(){
+    var cs = document.querySelectorAll('.qans');
+    for (var i = 0; i < cs.length; i++) cs[i].style.display = 'none';
+  }
+  var qbound = true;
+  window.__qbound = qbound;
+  Array.prototype.forEach.call(document.querySelectorAll('.qbtn'), function(btn){
+    btn.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var card = document.getElementById(btn.getAttribute('data-q'));
+      if (!card) return;
+      var open = card.style.display === 'block';
+      closeAns();
+      if (!open) card.style.display = 'block';
+    });
+  });
+
+  function go(i){
+    closeAns();
+    cur = Math.max(0, Math.min(total - 1, i));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === cur); });
+    curEl.textContent = cur + 1;
+    bar.style.width = ((cur + 1) / total * 100) + '%';
+    btnPrev.disabled = (cur === 0);
+    btnNext.disabled = (cur === total - 1);
+  }
+
+  btnPrev.onclick = function(){ go(cur - 1); this.blur(); hideHint(); };
+  btnNext.onclick = function(){ go(cur + 1); this.blur(); hideHint(); };
+
+  /* ===== 复制本页代码 ===== */
+  var copyToast = document.createElement('div');
+  copyToast.className = 'copy-toast';
+  stage.appendChild(copyToast);
+  var toastTimer = null;
+  function toast(msg){
+    copyToast.textContent = msg;
+    copyToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ copyToast.classList.remove('show'); }, 2000);
+  }
+
+  function pageCodeText(){
+    var pres = slides[cur].querySelectorAll('pre');
+    var blocks = [];
+    for (var i = 0; i < pres.length; i++) {
+      var t = pres[i].innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, '');
+      if (t.replace(/\s/g, '').length > 0) blocks.push(t);
+    }
+    if (blocks.length === 0) return '';
+    if (blocks.length === 1) return blocks[0];
+    var out = [];
+    for (var j = 0; j < blocks.length; j++) {
+      out.push('/* ---- 本页第 ' + (j + 1) + ' 段代码 ---- */');
+      out.push(blocks[j]);
+    }
+    return out.join('\n\n');
+  }
+
+  function writeClipboard(txt, done){
+    var ok = false;
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) { done(true); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){ done(true); },
+                                             function(){ done(false); });
+    } else { done(false); }
+  }
+
+  function copyPageCode(){
+    var txt = pageCodeText();
+    if (!txt) { toast('本页没有可复制的代码'); return; }
+    var lines = txt.split('\n').length;
+    var segs = slides[cur].querySelectorAll('pre').length;
+    writeClipboard(txt, function(ok){
+      if (ok) {
+        toast('已复制 ' + lines + ' 行代码' + (segs > 1 ? '（本页共 ' + segs + ' 段，已用注释分隔）' : ''));
+      } else {
+        toast('复制失败，请直接拖选后按 Ctrl+C');
+      }
+    });
+  }
+  document.getElementById('btnCopy').onclick = function(){ copyPageCode(); this.blur(); };
+
+  function openToc(){ toc.classList.add('show'); }
+  function closeToc(){ toc.classList.remove('show'); }
+  document.getElementById('btnToc').onclick = function(){
+    toc.classList.contains('show') ? closeToc() : openToc();
+    this.blur();
+  };
+  document.getElementById('btnTocClose').onclick = function(){
+    closeToc(); this.blur();
+  };
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+
+    if (toc.classList.contains('show')) {
+      if (k === 'Escape' || k === 'o' || k === 'O') { e.preventDefault(); closeToc(); }
+      return;
+    }
+
+    if ((k === ' ' || k === 'Enter') &&
+        String(window.getSelection()).replace(/\s/g, '').length > 0) {
+      return;
+    }
+
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' ||
+        k === ' ' || k === 'Enter') {
+      e.preventDefault(); go(cur + 1); hideHint();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' ||
+               k === 'Backspace') {
+      e.preventDefault(); go(cur - 1); hideHint();
+    } else if (k === 'Home') {
+      e.preventDefault(); go(0); hideHint();
+    } else if (k === 'End') {
+      e.preventDefault(); go(total - 1); hideHint();
+    } else if (k === 'o' || k === 'O') {
+      e.preventDefault(); openToc();
+    } else if (k === 'b' || k === 'B' || k === '.') {
+      e.preventDefault();
+      document.body.classList.toggle('blackout');
+    } else if ((k === 'c' || k === 'C') && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault(); copyPageCode();
+    }
+  });
+
+  var wheelLock = false;
+  document.addEventListener('wheel', function(e){
+    if (toc.classList.contains('show')) return;
+    if (wheelLock) return;
+    wheelLock = true;
+    setTimeout(function(){ wheelLock = false; }, 420);
+    if (e.deltaY > 0) go(cur + 1); else go(cur - 1);
+    hideHint();
+  }, { passive: true });
+
+  var downX = 0, downY = 0, dragged = false;
+  document.addEventListener('mousedown', function(e){
+    downX = e.clientX; downY = e.clientY; dragged = false;
+  });
+  document.addEventListener('mouseup', function(e){
+    if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) dragged = true;
+  });
+
+  document.addEventListener('click', function(e){
+    if (toc.classList.contains('show')) return;
+    if (e.target.closest('.nav')) return;
+    if (e.target.closest('.toc')) return;
+    if (e.target.closest('a')) return;
+    if (e.target.closest('.demo')) return;
+    if (e.target.closest('.qbtn')) return;
+    if (e.target.closest('.qans')) return;
+    if (dragged) { dragged = false; return; }
+    var sel = window.getSelection();
+    if (sel && String(sel).replace(/\s/g, '').length > 0) return;
+    if (e.clientX > window.innerWidth / 2) go(cur + 1);
+    else go(cur - 1);
+    hideHint();
+  });
+
+  var tx = 0, ty = 0;
+  document.addEventListener('touchstart', function(e){
+    tx = e.changedTouches[0].clientX;
+    ty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      go(dx < 0 ? cur + 1 : cur - 1);
+      hideHint();
+    }
+  }, { passive: true });
+
+  var hintTimer = null;
+  function hideHint(){
+    if (keyhint.classList.contains('hide')) return;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ keyhint.classList.add('hide'); }, 500);
+  }
+  hintTimer = setTimeout(function(){ keyhint.classList.add('hide'); }, 6000);
+
+  /* 支持 ?p=12 直接定位到第 12 页，便于课前跳到某一页 */
+  var startPage = 0;
+  (function(){
+    var m = /[?&#]p=(\d+)/.exec(location.href);
+    if (m) startPage = parseInt(m[1], 10) - 1;
+  })();
+
+  resize();
+  go(startPage);
+})();
+</script>
+
+</body>
+</html>
