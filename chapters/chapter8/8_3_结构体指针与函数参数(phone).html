@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>第 8 章（二）结构体指针与函数参数 · 手机版</title>
+<style>
+:root{
+    --blue-900:#0a3d63;
+    --blue-700:#124f83;
+    --blue-600:#1a6fb5;
+    --blue-400:#4a97d4;
+    --blue-100:#e8f2fb;
+    --orange:#e8720c;
+    --orange-soft:#fdf1e4;
+    --green:#2e8b57;
+    --green-soft:#eaf7ef;
+    --purple:#8e44ad;
+    --purple-soft:#f5ecfa;
+    --red:#c0392b;
+    --red-soft:#fdeceb;
+    --ink:#1d2b36;
+    --muted:#4d6376;
+    --line:#d6e2ee;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+  html{
+    -webkit-text-size-adjust:100%;
+    scroll-behavior:smooth;
+  }
+
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",
+                "Microsoft YaHei","Source Han Sans SC",sans-serif;
+    background:#f4faff;
+    color:var(--ink);
+    font-size:17px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+
+  /* ================= 顶部固定栏 ================= */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    color:#fff;
+    padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 3px 12px rgba(10,61,99,.25);
+  }
+  .topbar h1{
+    font-size:17px;font-weight:700;letter-spacing:.5px;
+    margin:0;
+  }
+  .topbar .btn-toc{
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.4);
+    color:#fff;font-size:15px;font-weight:600;
+    padding:6px 14px;border-radius:20px;
+    cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .topbar .btn-toc:active{background:rgba(255,255,255,.3);}
+  .topbar .btn-toc .arrow{
+    display:inline-block;transition:transform .25s ease;
+    font-size:12px;
+  }
+  .topbar .btn-toc.open .arrow{transform:rotate(180deg);}
+
+  /* ================= 目录浮层 ================= */
+  .toc-panel{
+    position:fixed;
+    top:56px;left:0;right:0;bottom:0;
+    z-index:99;
+    background:#f4faff;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:16px 16px 40px;
+    display:none;
+  }
+  .toc-panel.show{display:block;}
+
+  .toc-group{
+    background:#fff;
+    border-radius:12px;
+    margin-bottom:12px;
+    box-shadow:0 2px 10px rgba(10,61,99,.06);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .toc-group-title{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;
+    font-size:16px;font-weight:700;
+    color:#fff;
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    cursor:pointer;
+    user-select:none;
+  }
+  .toc-group-title:active{background:linear-gradient(135deg,#155a92,#0d416b);}
+  .toc-group-title .arrow{
+    font-size:12px;
+    transition:transform .25s ease;
+  }
+  .toc-group.open .toc-group-title .arrow{transform:rotate(180deg);}
+
+  .toc-items{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+  }
+  .toc-group.open .toc-items{max-height:900px;}
+
+  .toc-items a{
+    display:block;
+    padding:12px 22px;
+    font-size:15px;
+    color:var(--blue-700);
+    text-decoration:none;
+    border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+  .toc-items a:last-child{border-bottom:none;}
+  .toc-items a:active{background:var(--blue-100);color:var(--orange);}
+
+  /* ================= 内容区 ================= */
+  .content{
+    padding:72px 14px 40px;
+  }
+
+  .section{
+    background:#fff;
+    border-radius:14px;
+    margin-bottom:16px;
+    padding:20px 18px;
+    box-shadow:0 2px 10px rgba(10,61,99,.06);
+    border:1px solid var(--line);
+    scroll-margin-top:70px;
+  }
+
+  .section-title{
+    font-size:19px;
+    font-weight:700;
+    color:var(--blue-700);
+    margin-bottom:14px;
+    padding-left:12px;
+    border-left:5px solid var(--orange);
+    line-height:1.35;
+  }
+
+  .section-sub{
+    font-size:16px;
+    font-weight:700;
+    color:var(--blue-700);
+    margin:16px 0 8px;
+    padding-left:10px;
+    border-left:4px solid var(--blue-600);
+  }
+
+  p{margin:8px 0;}
+  ul,ol{padding-left:1.4em;margin:8px 0;}
+  li{margin:6px 0;}
+  b,strong{color:var(--blue-700);}
+
+  /* ================= 提示框 ================= */
+  .box{
+    border-left:5px solid var(--blue-600);
+    background:var(--blue-100);
+    border-radius:0 10px 10px 0;
+    padding:12px 16px;margin:10px 0;
+    font-size:15.5px;line-height:1.65;
+  }
+  .box .label{
+    display:inline-block;font-weight:800;color:var(--blue-700);
+    margin-right:6px;
+  }
+  .box.tip{border-left-color:var(--green);background:var(--green-soft);}
+  .box.tip .label{color:var(--green);}
+  .box.warn{border-left-color:var(--orange);background:var(--orange-soft);}
+  .box.warn .label{color:#b95a05;}
+  .box.key{border-left-color:var(--purple);background:var(--purple-soft);}
+  .box.key .label{color:var(--purple);}
+  .box.red{border-left-color:var(--red);background:var(--red-soft);}
+  .box.red .label{color:var(--red);}
+
+  /* ================= 代码块 ================= */
+  pre.code{
+    background:#0d2b45;color:#d8e9f5;
+    border-left:4px solid var(--orange);
+    border-radius:0 10px 10px 0;
+    padding:12px 10px 12px 14px;margin:8px 0;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:13.5px;line-height:1.55;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    white-space:pre;
+    box-shadow:0 4px 12px rgba(13,43,69,.18);
+  }
+  pre.code .kw{color:#6ec1ff;}
+  pre.code .str{color:#ffc17a;}
+  pre.code .cmt{color:#7fa5c0;font-style:italic;}
+  pre.code .num{color:#ff9d6b;}
+
+  code.inline{
+    font-family:Consolas,"Courier New",monospace;
+    background:var(--blue-100);color:#c0392b;
+    padding:1px 6px;font-size:15px;border-radius:4px;
+    word-break:break-all;
+  }
+
+  .out{
+    background:#0d2b45;color:#bfe4ff;
+    border-left:4px solid var(--blue-400);
+    border-radius:0 10px 10px 0;
+    padding:10px 14px;margin:8px 0;
+    font-family:Consolas,"Courier New",monospace;
+    font-size:14px;line-height:1.5;
+    overflow-x:auto;
+    white-space:pre;
+  }
+
+  /* ================= 表格 ================= */
+  .table-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    margin:10px 0;
+    border-radius:10px;
+    border:1px solid var(--line);
+  }
+  table.tb{
+    width:100%;
+    min-width:340px;
+    border-collapse:collapse;
+    font-size:14px;
+    line-height:1.5;
+  }
+  table.tb thead th{
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    color:#fff;font-weight:600;
+    padding:9px 12px;text-align:left;
+  }
+  table.tb td,table.tb tbody th{
+    padding:9px 12px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.tb tbody th{
+    background:#eaf3fb;color:var(--blue-700);
+    font-weight:600;text-align:left;white-space:nowrap;
+  }
+  table.tb tbody tr:last-child td,
+  table.tb tbody tr:last-child th{border-bottom:none;}
+
+  /* ================= 卡片 ================= */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-top:5px solid var(--blue-600);
+    border-radius:0 0 12px 12px;
+    padding:14px 16px;
+    margin:10px 0;
+    box-shadow:0 2px 8px rgba(10,61,99,.05);
+  }
+  .card.orange{border-top-color:var(--orange);}
+  .card.green{border-top-color:var(--green);}
+  .card.purple{border-top-color:var(--purple);}
+  .card.red{border-top-color:var(--red);}
+  .card h4{
+    font-size:16px;color:var(--blue-700);
+    margin-bottom:8px;display:flex;align-items:center;gap:8px;
+  }
+  .card.orange h4{color:#b95a05;}
+  .card.green h4{color:var(--green);}
+  .card.purple h4{color:var(--purple);}
+  .card.red h4{color:var(--red);}
+  .card p{font-size:15px;color:var(--muted);margin:0;line-height:1.65;}
+
+  /* ================= 特性列表 ================= */
+  .feat{list-style:none;padding:0;margin:0;}
+  .feat li{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:5px solid var(--blue-600);
+    border-radius:0 10px 10px 0;
+    padding:10px 16px;
+    margin-bottom:8px;
+  }
+  .feat li:nth-child(even){border-left-color:var(--orange);}
+  .feat .k{
+    flex:0 0 auto;
+    font-size:15.5px;font-weight:700;
+    color:var(--blue-700);
+    min-width:90px;
+  }
+  .feat .v{
+    font-size:15px;color:var(--muted);line-height:1.55;
+  }
+
+  /* ================= 页脚 ================= */
+  .footer{
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    padding:24px 16px 40px;
+  }
+
+  /* ================= 回到顶部 ================= */
+  .backtop{
+    position:fixed;
+    right:16px;bottom:24px;
+    width:48px;height:48px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#1a6fb5,#124f83);
+    color:#fff;
+    font-size:22px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(10,61,99,.3);
+    border:none;
+    cursor:pointer;
+    z-index:98;
+    opacity:0;
+    transition:opacity .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .backtop.show{opacity:1;}
+  .backtop:active{background:linear-gradient(135deg,#e8720c,#c55807);}
+
+  /* ================= 移动端布局微调 ================= */
+  @media (min-width:600px){
+    body{font-size:16px;}
+    .content{max-width:720px;margin:0 auto;}
+    .topbar h1{font-size:18px;}
+    .toc-panel{padding:16px 24px;}
+    .toc-panel .toc-group{max-width:720px;margin:0 auto 12px;}
+  }
+
+
+/* ===== 窄屏约束：禁止内容把 layout viewport 撑宽 ===== */
+html,body{max-width:100%;overflow-x:hidden;}
+.topbar{width:100vw;}
+.content,.section{overflow-x:hidden;}
+.table-wrap table.tb{min-width:300px;width:100%;table-layout:fixed;}
+.table-wrap table.tb th,.table-wrap table.tb td{white-space:normal;word-break:break-word;padding:8px 10px;}
+code.inline{word-break:break-word;}
+
+/* 定义的三个要素：内存结构图改为窄屏横排五格 */
+.ar.mem5{zoom:1!important;}
+.ar-row.mem5-row{grid-template-columns:repeat(5,1fr)!important;gap:4px!important;width:100%;}
+.ar.mem5 .ac{height:56px;font-size:24px;}
+.ar.mem5 .ar-tag{font-size:17px;}
+
+/* ===== 分步演示：沿用投影版，压缩到窄屏 ===== */
+.demo{
+  background:#fff;border:1px solid var(--line);border-top:6px solid var(--purple);
+  border-radius:0 0 14px 14px;padding:10px 12px;margin:10px 0;
+  box-shadow:0 3px 10px rgba(18,79,131,.08);
+}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.demo-title{font-size:17px;font-weight:700;color:var(--purple);}
+.demo-prog{font-size:13px;color:#5a7a9a;font-family:Consolas,monospace;white-space:nowrap;}
+.demo-note{margin-top:8px;font-size:15px;line-height:1.5;color:#41627c;min-height:56px;}
+.demo-ctl{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.demo-btn{
+  font-size:15px;line-height:1.2;padding:10px 16px;min-height:44px;
+  border-radius:9px;border:none;background:#1a6fb5;color:#fff;
+  cursor:pointer;font-family:inherit;font-weight:600;
+}
+.demo-btn.ghost{background:#e8f1f9;color:#124f83;border:2px solid #b9d3e8;}
+.demo-btn:disabled{opacity:.42;cursor:default;box-shadow:none;}
+.demo-btn.ghost:disabled{background:#eef4f9;color:#93a9bc;border-color:#dae5ee;}
+.ar{display:flex;flex-direction:column;gap:5px;zoom:.45;transform-origin:top left;}
+.ar-row{display:grid;gap:5px;justify-content:start;}
+.ac{
+  height:76px;border:3px solid #b9d3e8;border-radius:9px;background:#f4f9fd;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Consolas,"Courier New",monospace;font-size:34px;font-weight:700;color:#124f83;
+}
+.ac.on{background:#e8f2fb;border-color:#4a97d4;}
+.ac.cur{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 4px rgba(232,114,12,.16);}
+.ac.new{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 4px rgba(46,139,87,.16);}
+.ac.oob{border-color:#c0392b;background:#fdeceb;color:#c0392b;border-style:dashed;}
+.ac.invalid{border-color:#9aa7b3;background:#f4f6f8;color:#7b8794;border-style:dashed;box-shadow:none;}
+.ac.q{color:#b9d3e8;}
+.ar-tag{font-family:Consolas,"Courier New",monospace;font-size:24px;color:#4d6376;text-align:center;white-space:nowrap;}
+.ar-tag.cur{color:#a9601a;font-weight:700;}
+.ar-tag.invalid{color:#7b8794;font-weight:700;}
+.ar-off{font-family:Consolas,"Courier New",monospace;font-size:26px;color:#8aa2b6;text-align:center;white-space:nowrap;}
+.ar-mark{display:grid;gap:5px;align-items:center;justify-items:center;font-size:24px;font-weight:700;}
+.ar-mark > div{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;white-space:nowrap;}
+
+/* ===== 随堂问答：原生折叠 ===== */
+.qa{
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+  margin:10px 0;padding:10px 14px;
+}
+.qa summary{
+  font-size:15px;font-weight:700;color:var(--purple);
+  cursor:pointer;list-style:none;
+}
+.qa summary::-webkit-details-marker{display:none;}
+.qa summary::before{content:"▸ ";color:var(--orange);}
+.qa[open] summary::before{content:"▾ ";}
+.qa[open] summary{margin-bottom:8px;}
+.qa p{font-size:15px;margin:6px 0;}
+.qa-link{
+  display:inline-block;margin-top:8px;font-size:14px;
+  color:var(--purple);font-weight:600;
+}
+
+/* ================= 第 6 章：封面与结束页 ================= */
+.cover{
+  background:linear-gradient(150deg,#1a6fb5 0%,#124f83 55%,#0a3d63 100%);
+  color:#fff;border:none;padding:34px 20px;text-align:left;
+}
+.cover .cover-kicker{
+  display:inline-block;font-size:13px;letter-spacing:2px;color:#ffd9b3;
+  border:1px solid rgba(255,217,179,.55);padding:5px 14px;border-radius:999px;margin-bottom:16px;
+}
+.cover h1{font-size:32px;font-weight:800;color:#fff;letter-spacing:2px;line-height:1.2;margin-bottom:12px;}
+.cover .cover-bar{width:180px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e8720c,#ffb26b);margin-bottom:14px;}
+.cover .cover-sub{font-size:16px;color:#a9d8f5;letter-spacing:1px;margin-bottom:16px;}
+  .cover h1 .h1b{display:block;font-size:16px;letter-spacing:1px;color:#ffb26b;margin-top:10px;font-weight:700;}
+.cover .cover-meta{font-size:14px;color:#7fb2dd;letter-spacing:1px;}
+.end{
+  background:linear-gradient(135deg,#1a6fb5 0%,#0d4a7a 58%,#0a3d63 100%);
+  color:#fff;border:none;text-align:center;padding:40px 20px;
+}
+.end h2{font-size:30px;font-weight:800;color:#fff;letter-spacing:6px;margin-bottom:12px;}
+.end p{font-size:15px;color:#a9d8f5;letter-spacing:1px;}
+
+/* ================= 第 6 章：内存与指针图示 ================= */
+.mem{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:10px 0;}
+.mcol{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mcol .maddr{font-family:Consolas,monospace;font-size:12px;color:#8aa2b6;line-height:1.1;white-space:nowrap;}
+.mcol .mbox{
+  width:104px;height:60px;border:2px solid #b9d3e8;border-radius:9px;background:#f4f9fd;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Consolas,monospace;font-size:20px;font-weight:700;color:#124f83;line-height:1;
+  transition:all .22s;
+}
+.mcol .mname{font-family:Consolas,monospace;font-size:15px;font-weight:700;color:#41627c;line-height:1.1;}
+.mcol .mtype{font-family:Consolas,monospace;font-size:12px;color:#8aa2b6;line-height:1.1;}
+.mcol .mstmt{
+  font-family:Consolas,monospace;font-size:11px;color:#41627c;line-height:1.2;
+  white-space:normal;text-align:center;max-width:112px;
+  background:rgba(18,79,131,.05);border:1px dashed #c3d8e9;border-radius:5px;
+  padding:2px 5px;margin-top:1px;
+}
+.mcol.narrow .mbox{width:82px;font-size:17px;}
+.mcol.wide .mbox{width:136px;}
+.mcol.cur .mbox{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 3px rgba(232,114,12,.16);}
+.mcol.cur .mname{color:#a9601a;}
+.mcol.hit .mbox{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 3px rgba(46,139,87,.16);}
+.mcol.hit .mname{color:#1e6b42;}
+.mcol.bad .mbox{border-color:#c0392b;background:#fdeceb;color:#c0392b;border-style:dashed;}
+.mcol.dim{opacity:.32;}
+
+.addr{font-family:Consolas,monospace;color:#8aa2b6;}
+.tiny{font-size:14px;color:#4d6376;line-height:1.6;}
+.tiny code.inline{font-size:13px;}
+
+.eqrow{display:flex;flex-direction:column;gap:8px;margin:8px 0;}
+.eqcell{background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px;text-align:center;}
+.eqcell .q{font-family:Consolas,monospace;font-size:19px;font-weight:700;color:var(--blue-700);line-height:1.3;}
+.eqcell .q em{color:var(--orange);font-style:normal;}
+.eqcell .a{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.45;}
+.eqcell.on{border-color:var(--orange);background:var(--orange-soft);}
+.eqcell.on .q{color:#a9601a;}
+
+.cmp2{display:grid;grid-template-columns:1fr;gap:10px;}
+.cmp2 > .pane{
+  background:#fff;border:1px solid var(--line);border-top:5px solid var(--blue-600);
+  border-radius:0 0 10px 10px;padding:11px 13px;min-width:0;
+}
+.cmp2 > .pane.green{border-top-color:var(--green);}
+.cmp2 > .pane.red{border-top-color:var(--red);}
+.cmp2 > .pane.orange{border-top-color:var(--orange);}
+.cmp2 > .pane.purple{border-top-color:var(--purple);}
+.cmp2 .cap{font-size:15px;font-weight:700;color:var(--blue-700);margin-bottom:6px;line-height:1.35;}
+.cmp2 .pane.green .cap{color:var(--green);}
+.cmp2 .pane.red .cap{color:var(--red);}
+.cmp2 .pane.orange .cap{color:#b95a05;}
+.cmp2 .pane.purple .cap{color:var(--purple);}
+.cmp2 .pane p{font-size:14px;line-height:1.6;color:var(--muted);margin:5px 0;}
+.cmp2 .pane pre.code{font-size:13px;line-height:1.45;padding:8px 10px;margin:5px 0;}
+
+.dcell{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.dcell .da{font-family:Consolas,monospace;font-size:11px;color:#8aa2b6;line-height:1;}
+.dcell .db{width:58px;height:44px;border:2px solid #b9d3e8;border-radius:7px;background:#f4f9fd;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Consolas,monospace;font-size:17px;font-weight:700;color:#124f83;transition:all .22s;}
+.dcell .dn{font-family:Consolas,monospace;font-size:12px;color:#41627c;line-height:1;}
+.dcell.cur .db{border-color:#e8720c;background:#fdf1e4;color:#a9601a;}
+.dcell.hit .db{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;}
+.dcell.dim{opacity:.32;}
+.dcell.oob .db{border-color:#c0392b;border-style:dashed;background:#fdeceb;color:#c0392b;}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:6px 0;}
+.flow .node{background:#fff;border:2px solid var(--line);border-radius:9px;padding:6px 12px;
+  font-size:14px;font-weight:700;color:var(--blue-700);line-height:1.3;}
+.flow .node.orange{border-color:var(--orange);color:#b95a05;background:var(--orange-soft);}
+.flow .node.green{border-color:var(--green);color:var(--green);background:var(--green-soft);}
+.flow .ar{color:var(--orange);font-size:16px;font-weight:800;line-height:1;}
+.flow .node .sa{display:block;font-family:Consolas,monospace;font-size:11px;font-weight:700;opacity:.72;margin-top:2px;}
+.hl2{background:#fdf1e4;color:#a9601a;font-weight:800;}
+
+/* 投影版的表格在手机上压缩 */
+table.tb{font-size:14px;}
+table.tb thead th{font-size:14px;padding:8px 10px;}
+table.tb td,table.tb tbody th{padding:8px 10px;}
+.two,.grid.c2,.grid.c3{grid-template-columns:1fr!important;}
+.steps{flex-direction:column;}
+.steps-vertical .step{padding:11px 14px;}
+.mem .mcol .mbox{max-width:100%;}
+pre.code{font-size:12px;line-height:1.55;}
+
+/* ================= 第 6 章：手机版基础组件补齐 ================= */
+.section.cover{border-radius:14px;margin-bottom:16px;}
+.section.cover .cover-kicker{color:#ffd9b3;border-color:rgba(255,217,179,.55);}
+.section.end{border-radius:14px;margin-bottom:16px;}
+
+/* 纵向步骤 */
+.steps-vertical{display:flex;flex-direction:column;gap:10px;}
+.steps-vertical .step{
+  background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue-600);
+  border-radius:0 10px 10px 0;padding:10px 12px;min-width:0;
+}
+.steps-vertical .step.orange{border-left-color:var(--orange);}
+.steps-vertical .step.green{border-left-color:var(--green);}
+.steps-vertical .step.purple{border-left-color:var(--purple);}
+.steps-vertical .step-head{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+.steps-vertical .step .n{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#c55807);color:#fff;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.steps-vertical .step .t{
+  flex:1 1 auto;min-width:0;font-size:15px;font-weight:700;
+  color:var(--blue-700);line-height:1.4;word-break:break-word;
+}
+.steps-vertical .step .d{font-size:14px;color:var(--muted);line-height:1.55;margin-top:4px;word-break:break-word;}
+
+/* feat 列表 */
+.feat{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:8px;}
+.feat li{
+  display:flex;flex-direction:column;gap:3px;
+  background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue-600);
+  border-radius:0 10px 10px 0;padding:9px 12px;min-width:0;
+}
+.feat li:nth-child(even){border-left-color:var(--orange);}
+.feat .k{font-size:14px;font-weight:700;color:var(--blue-700);line-height:1.3;}
+.feat .v{font-size:14px;color:var(--muted);line-height:1.5;word-break:break-word;}
+
+/* 卡片与栅格 */
+.grid{gap:10px;}
+.card{padding:12px 14px;min-width:0;}
+.card h4{font-size:15px;margin-bottom:6px;line-height:1.3;}
+.card p{font-size:14px;line-height:1.55;}
+.two > div{min-width:0;}
+.grid > div{min-width:0;}
+input,textarea{max-width:100%;}
+
+/* 演示控件的手机版尺寸 */
+.demo{padding:12px 14px;}
+.demo-head{flex-wrap:wrap;gap:8px;}
+.demo-btn{font-size:14px;padding:5px 14px;}
+.demo-note{font-size:14px;line-height:1.55;min-height:60px;}
+.demo-prog{font-size:13px;}
+.dcell .db{min-width:52px;}
+#ad-row,#pi-row,#sh-row,#dl-row{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start!important;padding-bottom:4px;}
+
+/* 长文本与代码不撑破容器 */
+.section p,.section li,.box,.card p{word-break:break-word;overflow-wrap:anywhere;}
+pre.code{max-width:100%;}
+
+/* ================= 随堂检测：按钮与解析 ================= */
+.qbtn{
+  font-family:inherit;font-size:14px;font-weight:600;
+  padding:6px 16px;border-radius:8px;border:none;
+  background:var(--purple);color:#fff;
+  margin:6px 0 10px;cursor:pointer;
+}
+.qans{
+  display:none;
+  background:#fff;border:2px solid var(--blue-600);border-radius:12px;
+  padding:12px 16px;margin:10px 0;
+  font-size:14.5px;line-height:1.65;color:#12344f;
+}
+.qans .qans-t{font-size:15px;font-weight:800;color:var(--blue-700);margin:2px 0 6px;}
+.qans p{margin:6px 0;}
+
+/* 表头列（tbody 内的 th）允许换行：投影版靠 nowrap 保持整齐，
+   在 390 宽下会把相邻列挤成竖排单字 */
+table.tb tbody th{white-space:normal;word-break:break-word;}
+
+/* 内存格横排：投影版一行排得下，窄屏须折行，否则右侧几格被推出屏幕 */
+div:has(> .dcell){flex-wrap:wrap!important;justify-content:center!important;row-gap:6px;}
+
+/* ================= 第 6 章新组件：手机版完整适配 ================= */
+table.bytemap{
+  width:100%;border-collapse:collapse;border:1px solid #c9dceb;
+  font-family:Consolas,"Courier New",monospace;
+}
+table.bytemap th{
+  background:#e2eef9;color:#124f83;font-family:inherit;
+  font-size:11.5px;line-height:1.3;padding:4px 2px;
+  border:1px solid #c9dceb;font-weight:700;
+}
+table.bytemap td{
+  border:1px solid #d8e5f0;text-align:center;
+  font-size:12px;padding:4px 2px;background:#fff;color:#41627c;
+}
+table.bytemap td.v,table.bytemap td.n{font-size:13px;font-weight:700;background:#fdf9ec;}
+table.bytemap tr.ppl td{background:#fbf8fe;}
+table.bytemap tr.ppl td.v,table.bytemap tr.ppl td.n{background:#f7f0fc;color:#8e44ad;}
+table.bytemap tr.dots td{border:none;background:transparent;color:#8aa2b6;padding:1px;}
+
+/* 竖排时箭头改为一的一句话标注，保留指向关系 */
+.tie{
+  display:block!important;width:auto!important;height:auto!important;
+  margin:6px 0 0!important;opacity:1!important;flex-basis:100%;order:9;
+}
+.tie .tie-l{display:none;}
+.tie .tie-t{
+  position:static;display:block;text-align:center;
+  font-size:12px;font-weight:700;color:#a9601a;
+}
+.tie.blue .tie-t{color:#124f83;}
+
+/* 声明示意：地址 / 变量名 / 值 */
+.declmap{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:16px;margin:6px 0;}
+.declmap .dc{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.declmap .lb{font-size:12px;font-weight:700;color:#124f83;line-height:1;}
+.declmap .vl{height:34px;display:flex;align-items:center;font-family:Consolas,monospace;font-size:14px;font-weight:700;color:#124f83;}
+.declmap .nm{height:34px;display:flex;align-items:center;justify-content:center;min-width:52px;font-family:Consolas,monospace;font-size:16px;font-weight:700;color:#e8720c;background:#fdf1e4;border-radius:6px;}
+.declmap .vv{height:34px;display:flex;align-items:center;justify-content:center;min-width:72px;font-family:Consolas,monospace;font-size:14px;font-weight:700;color:#124f83;background:#f4f9fd;border:2px solid #1a6fb5;border-radius:8px;}
+.declmap .vv.none{color:#8aa2b6;border-color:#b9d3e8;background:#fff;}
+
+/* 语法格式条 */
+.syntaxbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#edf5fc;border:1px solid #cfe2f2;border-radius:8px;padding:6px 10px;}
+.syntaxbar .sb-t{font-size:12px;font-weight:700;color:#fff;background:#1a6fb5;border-radius:5px;padding:2px 8px;line-height:1.3;}
+.syntaxbar code{font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#124f83;}
+.syntaxbar .sb-n{font-size:11.5px;color:#4d6376;flex-basis:100%;}
+
+/* 演示：代码在上、图在下 */
+.demolay{display:block!important;}
+.demolay > div + div{margin-top:10px;}
+.cview{
+  width:auto!important;background:#0e3457;border-radius:8px;padding:6px 0;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:12px!important;line-height:1.5!important;color:#cfe2f2;
+}
+.cview .cl{padding:1px 10px 1px 7px;border-left:4px solid transparent;white-space:pre;overflow-x:auto;}
+.cview .cl.on{background:rgba(232,114,12,.55);border-left-color:#ffb066;color:#fff;font-weight:700;}
+.cview .ttl{font-family:inherit;font-size:11px;color:#8fb7d6;padding:0 10px 4px;}
+.cview .kw{color:#7fc7ff;}
+.cview .num{color:#ffc07a;}
+.cview .str{color:#9fe0a8;}
+.cview .cmt{color:#7d9cb8;}
+
+/* 栈帧 */
+.frame{width:auto!important;border:2px solid #b9d3e8;border-radius:10px;background:#f7fbfe;padding:4px 8px 6px;margin-bottom:6px;}
+.frame .ftag{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#124f83;line-height:1.3;margin-bottom:3px;}
+.frame .ftag .fh{font-size:11px;font-weight:400;color:#5c86a8;}
+.frame.off{border-style:dashed;border-color:#dbe7f2;background:#fbfdff;}
+.frame.off .ftag{color:#a8bfd3;}
+.frow{display:flex;gap:6px;}
+.fcell{width:31.5%;display:flex;flex-direction:column;align-items:center;}
+.fcell .fa{font-family:Consolas,monospace;font-size:9.5px;color:#8aa2b6;line-height:1.1;height:13px;white-space:nowrap;}
+.fcell .fa.hladdr{color:#a9601a;font-weight:700;}
+.fcell .fb{
+  width:100%;height:38px;border:2px solid #b9d3e8;border-radius:8px;background:#f4f9fd;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Consolas,monospace;font-size:15px;font-weight:700;color:#124f83;
+}
+.fcell .fb.sm{font-size:9.5px;}
+.fcell .fn{font-family:Consolas,monospace;font-size:11px;color:#41627c;line-height:1.1;margin-top:2px;}
+.fcell .fp{font-size:10px;color:#a9601a;}
+.fcell.cur .fb{border-color:#e8720c;background:#fdf1e4;color:#a9601a;}
+.fcell.hit .fb{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;}
+.fcell.void .fb{color:#b3c6d6;border-color:#dbe7f2;background:#fff;}
+.tiecol{display:none!important;}
+
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:12px;color:#4d6376;}
+.legend .lg{display:flex;align-items:center;gap:4px;}
+.legend code{font-family:Consolas,monospace;font-size:12px;font-weight:700;}
+pre.code .hl{background:rgba(232,114,12,.40);color:#ffd7a8;}
+pre.code .hl-b{background:rgba(90,170,230,.36);color:#a8d8ff;}
+/* ================= 横向流程卡（投影版 .steps + .arw）：手机改竖排 ================= */
+.steps{display:flex;flex-direction:column;gap:0;}
+.steps .step{
+  flex:none;background:#fff;border:1px solid var(--line);
+  border-left:5px solid var(--blue-600);border-top:none;
+  border-radius:0 10px 10px 0;padding:10px 12px;text-align:left;
+}
+.steps .step.orange{border-left-color:var(--orange);}
+.steps .step.green{border-left-color:var(--green);}
+.steps .step.purple{border-left-color:var(--purple);}
+.steps .step .n{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#c55807);
+  color:#fff;font-size:13px;font-weight:700;margin-bottom:4px;
+}
+.steps .step .t{font-size:15px;font-weight:700;color:var(--blue-700);line-height:1.4;}
+.steps .step .d{font-size:14px;color:var(--muted);line-height:1.55;margin-top:2px;}
+.steps > .arw{
+  flex:none;width:4px;height:28px;border-radius:2px;
+  background:var(--orange);position:relative;margin:6px auto;
+}
+.steps > .arw::after{
+  content:"";position:absolute;left:-7px;bottom:-5px;
+  border-left:9px solid transparent;border-right:9px solid transparent;
+  border-top:14px solid var(--orange);
+}
+
+/* 项目符号列表（手机版） */
+ul.blist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px;}
+ul.blist li{position:relative;font-size:15px;line-height:1.55;padding-left:18px;}
+ul.blist li::before{
+  content:"";position:absolute;left:2px;top:.62em;
+  width:7px;height:7px;border-radius:2px;background:var(--blue-600);
+}
+
+/* *p++ 演示的输出条：窄屏下占满整行，避免缩成一个窄块 */
+#pi-out{width:100%!important;padding:8px 14px;box-sizing:border-box;}
+
+  /* ===== 指针指向示意图（手机） ===== */
+  .pfig{display:grid;grid-template-columns:26px 1fr 26px 1.05fr;gap:6px 6px;align-items:center;margin:8px 0;}
+  .pfig .pk{font-family:Consolas,monospace;font-size:16px;font-weight:800;color:var(--blue-700);text-align:right;}
+  .pfig .pv{
+    height:34px;display:flex;align-items:center;justify-content:center;
+    font-family:Consolas,monospace;font-size:12px;font-weight:700;color:#124f83;
+    background:#f4f9fd;border:2px solid #b9d3e8;border-radius:6px;
+  }
+  .pfig .pa{height:3px;background:#d1620a;border-radius:2px;position:relative;}
+  .pfig .pa::after{
+    content:"";position:absolute;right:-3px;top:-6px;border-left:9px solid #d1620a;
+    border-top:7px solid transparent;border-bottom:7px solid transparent;
+  }
+  .pfig .pt{
+    height:34px;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#a9601a;
+    background:var(--orange-soft);border:2px solid #e8720c;border-radius:6px;
+  }
+  .pfig .pt .v{font-size:15px;}
+  .pfig .pt .nm{font-size:12px;}
+  .pfig .pt.tall{grid-column:4;grid-row:2 / span 2;align-self:stretch;height:auto;flex-direction:column;gap:0;}
+
+  /* ===== 赋值演示示意图（手机，须整套重写：phone 不加载 extra.css） ===== */
+  .mfig{position:relative;}
+  .mfig-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;}
+  .mrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 8px;}
+  .acells{display:flex;flex:1 1 100%;justify-content:space-between;gap:4px;align-items:flex-end;}
+  .acell,.xbox{display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .acell .nm,.xbox .nm{font-family:Consolas,monospace;font-size:10px;color:#8aa2b6;line-height:1;}
+  .xbox{width:62px;}
+  .acell .vv,.xbox .vv{
+    width:52px;height:32px;display:flex;align-items:center;justify-content:center;
+    border:2px solid #b9d3e8;border-radius:6px;background:#f4f9fd;
+    font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#124f83;
+  }
+  .xbox .vv{width:40px;background:#fdf6ee;border-color:#e8c9a6;color:#a9601a;}
+  .acell.hit .vv{border-color:#2e8b57;background:#eaf7ef;color:#1e6b42;box-shadow:0 0 0 2px rgba(46,139,87,.16);}
+  .acell.wr .vv{border-color:#e8720c;background:#fdf1e4;color:#a9601a;box-shadow:0 0 0 2px rgba(232,114,12,.16);}
+  .prow{display:flex;gap:5px;margin-top:56px;}
+  .pbox{
+    display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;
+    width:96px;height:32px;border:2px solid #b9d3e8;border-radius:6px;background:#f4f9fd;
+  }
+  .pbox .nm{font-family:Consolas,monospace;font-size:12px;font-weight:800;color:var(--blue-700);}
+  .pbox .vv{font-family:Consolas,monospace;font-size:9.5px;font-weight:700;color:#124f83;white-space:nowrap;}
+  .pbox.none{border-style:dashed;border-color:#c9d9e8;background:#fbfdff;}
+  .pbox.none .vv{color:#c0392b;}
+  .pbox.hot{border-color:#e8720c;background:#fdf1e4;box-shadow:0 0 0 2px rgba(232,114,12,.16);}
+  .pbox.hot .vv{color:#a9601a;}
+  .acell.beyond .vv{border-style:dashed;border-color:#c9d9e8;background:#fbfdff;color:#c0392b;}
+  .pbox.np{border-color:#a893cc;background:#f7f4fc;}
+  .pbox.np .nm{color:#5b3f8c;}
+  .pbox.np .vv{color:#5b3f8c;}
+  .pbox.np.chg{border-color:#2e8b57;background:#eaf7ef;}
+  .pbox.np.chg .vv{color:#1e6b42;}
+  .mnote{margin-top:8px;font-size:12px;line-height:1.5;color:#41627c;}
+  .mfig.tight .mrow{justify-content:center;}
+  .mfig.tight .prow{justify-content:center;margin-top:40px;}
+
+  /* 三列比较表：窄屏定宽三等分，允许折行（源里写了 nowrap，须 !important） */
+  table.tb.cmp3{table-layout:fixed;}
+  table.tb.cmp3 th,table.tb.cmp3 td{padding:6px 4px;text-align:center;}
+  table.tb.cmp3 td{white-space:normal!important;font-size:11.5px;line-height:1.45;}
+  table.tb.cmp3 thead th code.inline{font-size:10px;padding:0 2px;}
+
+  /* 投影版为了放下长行曾用行内 padding，手机版统一收回，避免 4px 横向滚动 */
+  pre.code{padding-left:14px!important;padding-right:10px!important;}
+
+  /* 随堂检测：解析就地展开（手机版 section 无 data-t，须由 .qa 类控制） */
+  .qwrap .qans{position:static;transform:none;left:auto;top:auto;width:auto;max-width:none;max-height:none;overflow:visible;}
+
+  /* 步长表：窄屏放不下五列，隐去“示例”列，四列均分 */
+  table.tb.ptrsz{table-layout:fixed;font-size:10px;}
+  table.tb.ptrsz th,table.tb.ptrsz td{padding:5px 3px;font-size:10px;line-height:1.35;}
+  table.tb.ptrsz th:nth-child(5),table.tb.ptrsz td:nth-child(5){display:none;}
+  table.tb.ptrsz th code.inline{font-size:9.5px;padding:0 1px;white-space:nowrap;}
+
+  /* ===== 对错对照：正确写法 / 错误写法（手机，须整套重写） ===== */
+  .okbad{display:flex;flex-direction:column;gap:6px;margin:6px 0 0;}
+  .okbad .ob{
+    display:grid;grid-template-columns:1fr auto;gap:1px 8px;
+    border:2px solid;border-radius:8px;padding:7px 10px;
+  }
+  .okbad .ob .cd{font-family:Consolas,monospace;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;}
+  .okbad .ob .tt{font-size:12px;font-weight:800;align-self:center;line-height:1.2;}
+  .okbad .ob .dd{grid-column:1 / -1;font-size:11.5px;line-height:1.4;color:#4d6376;}
+  .okbad .ob.ok{border-color:#2e8b57;background:#eaf7ef;}
+  .okbad .ob.ok .cd,.okbad .ob.ok .tt{color:#1e6b42;}
+  .okbad .ob.no{border-color:#c0392b;background:#fdeceb;}
+  .okbad .ob.no .cd,.okbad .ob.no .tt{color:#b03a2e;}
+
+  /* 表格首列的代码别在词中间折行（arr[i] 被拆成 arr[ / i] 很难认） */
+  table.tb tbody th code.inline{white-space:nowrap;}
+
+
+  /* 短条目表在窄屏允许折行（桌面端固定列宽 + 不折行） */
+  table.tb.tw{table-layout:auto;}
+  table.tb.tw th,table.tb.tw td{white-space:normal !important;}
+
+
+  /* 三栏并排在窄屏竖排，否则第二、三栏会被右边界裁掉 */
+  .g3{grid-template-columns:1fr !important;gap:12px !important;}
+
+/* ================= 6.4 演示：3×3 网格与指针数组行 ================= */
+.mfig .g3r{display:flex;gap:6px;align-items:flex-end;}
+.mfig .g3r + .g3r{margin-top:10px;}
+/* 指针盒竖排在网格左侧 */
+.pcol{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;}
+.pcol .pbox{width:auto;min-width:76px;height:38px;flex-direction:column;gap:0;padding:0 5px;}
+.pcol .pbox .nm,.parrow .pbox .nm{font-size:10px;}
+.pcol .pbox .vv,.parrow .pbox .vv{font-size:9.5px;}
+/* 指针数组演示：一行 = 盒子 + 三格 + 总分 */
+.parrow{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.parrow .acells{flex:1 1 auto;justify-content:space-between;}
+.parrow .pbox{width:auto;min-width:70px;height:38px;flex-direction:column;gap:0;padding:0 4px;}
+.ptot{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;}
+.ptot .ts{font-size:12px;font-weight:700;color:#124f83;line-height:1.2;}
+.ptot .tr{font-size:9.5px;color:#8aa2b6;}
+/* 拉直演示的序号、走过的格子、正在比较的行 */
+.acell .ix{font-family:Consolas,monospace;font-size:10px;font-weight:800;color:#2f6f9e;}
+.acell.done .vv{border-color:#c7e0d2;background:#f3faf6;color:#3f7a5c;}
+.acells.hotrow .acell .vv{border-color:#e8c9a6;background:#fdf6ee;}
+/* 九格一行在手机上折成两行，地址才放得下 */
+.flatfig .acells{flex-wrap:wrap;justify-content:flex-start;gap:6px;}
+.flatfig .acell{width:52px;}
+.flatfig .acell .nm{font-size:9px;}
+
+/* 6.4 的演示图：手机上也让指针盒与格子并排，箭头才画得短 */
+.mfig.m64 .mrow{flex-wrap:nowrap;align-items:center;gap:8px;}
+.mfig.m64 .mrow > div:last-child{flex:1 1 auto;min-width:0;}
+
+.mfig.m64 .g3r{gap:4px;}
+.mfig.m64 .g3r .acell .vv{width:46px;height:30px;font-size:10px;}
+.mfig.m64 .g3r .acell .nm{font-size:8.5px;}
+.mfig.m64 .pcol .pbox{min-width:64px;height:34px;}
+
+/* ================= 6.5 演示：两种存法 / 指针数组 / 两种容器 ================= */
+
+/* 演示一：栈区与只读段上下两块，六格缩到 38px 才放得进 390 */
+.twofig .zone{border-left:5px solid;border-radius:0 10px 10px 0;padding:7px 9px 9px;}
+.twofig .zone.st{border-color:#2e8b57;background:#f2faf5;}
+.twofig .zone.ro{border-color:#c0392b;background:#fdf2f0;margin-top:10px;}
+.twofig .ztag{display:block;font-size:12px;font-weight:800;color:#2e8b57;line-height:1.3;}
+.twofig .zone.ro .ztag{color:#c0392b;}
+.twofig .ztag em{display:none;}
+.twofig .zrow{display:block;margin-top:6px;}
+.twofig .acells{display:flex;gap:5px;align-items:flex-end;}
+.twofig .acell .vv{width:38px;height:38px;font-size:17px;padding:0;}
+.twofig .acell .nm{font-size:9px;}
+.twofig .pbox{width:120px;height:38px;margin-top:8px;flex-direction:row;gap:6px;padding:0 6px;}
+.twofig .pbox .nm,.twofig .pbox .vv{font-size:12px;}
+.twofig .cap2{display:none;}
+.twofig .lits{position:relative;display:inline-flex;width:auto;font-size:15px;padding:6px 8px;gap:6px;}
+.twofig .lits .ad{font-size:10px;}
+/* 写入被拒的红色遮罩：手机版同样靠绝对定位，字号降到 14 */
+.twofig .lits .mask{
+  position:absolute;left:-5px;right:-5px;top:-5px;bottom:-5px;
+  display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:14px;font-weight:800;color:#fff;
+  background:rgba(192,57,43,.94);border-radius:8px;
+  opacity:0;transition:opacity .2s ease;pointer-events:none;
+}
+.twofig .lits.deny .mask{opacity:1;}
+
+/* 演示二：栈区与只读段并排，间距从 76 收到 14 */
+.ptfig > div{gap:14px !important;}
+.ptfig .zone{padding:7px 8px;border-left:5px solid;border-radius:0 10px 10px 0;}
+.ptfig .zone.st{border-color:#2e8b57;background:#f2faf5;}
+.ptfig .zone.ro{border-color:#c0392b;background:#fdf2f0;}
+.ptfig .ztag{display:block;font-size:11px;font-weight:800;color:#2e8b57;line-height:1.3;}
+.ptfig .zone.ro .ztag{color:#c0392b;}
+.ptfig .prowx{display:flex;align-items:center;gap:4px;margin-top:6px;}
+.ptfig .pbox{width:86px;height:32px;flex-direction:column;gap:0;padding:0 3px;}
+.ptfig .pbox .nm{font-size:9.5px;}
+.ptfig .pbox .vv{font-size:10px;}
+.ptfig .sbox{width:104px;height:32px;padding:0 5px;font-size:12px;}
+.ptfig .sbox .ad{display:none;}
+
+/* 演示三：两种容器上下排，条与盒子都缩一档 */
+.cvfig.cvwrap{padding:8px 10px;border-width:2px;border-radius:10px;}
+.cvfig .hdr{font-size:12px;line-height:1.3;}
+.cvfig .srow{display:flex;align-items:center;gap:5px;margin-top:6px;}
+.cvfig .srow .ix{width:54px;font-size:9px;text-align:right;}
+.cvfig .bar{width:auto;flex:1 1 auto;height:28px;border-width:2px;}
+.cvfig .bar b{font-size:10px;}
+.cvfig .sp{font-size:9.5px;}
+.cvfig .qrow{gap:14px;margin-top:6px;height:34px;}
+.cvfig .qrow .pbox{width:88px;height:28px;padding:0 3px;}
+.cvfig .qrow .pbox .nm{display:none;}
+.cvfig .qrow .pbox .vv{font-size:10px;}
+.cvfig .qrow .sbox{width:100px;height:28px;font-size:11.5px;padding:0 6px;}
+.cvfig .tot{font-size:11px;margin-top:6px;}
+/* 分步显隐规则在手机版要重写一遍，否则一上来全亮 */
+.cvfig .srow,.cvfig .qrow{opacity:.26;transition:opacity .2s ease;}
+.cvfig .srow.on,.cvfig .qrow.on{opacity:1;}
+.cvfig .bar b,.cvfig .sbox,.cvfig .tot{opacity:0;transition:opacity .2s ease;}
+.cvfig .bar b.on,.cvfig .sbox.on,.cvfig .tot.on{opacity:1;}
+
+/* 手机版会剥掉内联 width，字节条里"已用"的宽度要按行重新给一遍 */
+.cvfig .bar{display:flex;}
+.cvfig .bar b{display:flex;align-items:center;justify-content:center;flex:0 0 auto;height:100%;}
+.cvfig .bar i{display:block;flex:1 1 auto;background:repeating-linear-gradient(45deg,#f4f8fc,#f4f8fc 6px,#e9f1f8 6px,#e9f1f8 12px);}
+.cvfig .srow:nth-child(2) .bar b{width:20%;}
+.cvfig .srow:nth-child(3) .bar b{width:30%;}
+.cvfig .srow:nth-child(4) .bar b{width:50%;}
+.cvfig .srow:nth-child(5) .bar b{width:35%;}
+
+/* ================= 6.6 演示：函数指针 / realloc 搬家 / 释放顺序 ================= */
+
+/* 演示一：代码段在左、指针盒在右，两列都缩到 390 能容下 */
+.codefig .codecols{display:flex;gap:10px;align-items:flex-start;}
+.codefig .zone{border-left:5px solid;border-radius:0 10px 10px 0;padding:6px 8px 8px;}
+.codefig .zone.cd{border-color:#124f83;background:#f2f7fc;flex:1 1 auto;min-width:0;}
+.codefig .zone.pt{border-color:#8e44ad;background:#f8f4fc;width:116px;flex:0 0 auto;margin-top:0;}
+.codefig .ztag{display:block;font-size:11px;font-weight:800;color:#124f83;line-height:1.3;}
+.codefig .zone.pt .ztag{color:#8e44ad;}
+.codefig .ztag em{display:none;}
+.codefig .fn{display:flex;align-items:center;justify-content:space-between;gap:5px;
+  width:auto;padding:4px 6px;margin-top:5px;border:2px solid #b9d3e8;border-radius:7px;
+  background:#fff;font-size:11px;font-weight:700;color:#124f83;}
+.codefig .fn .ad{font-family:Consolas,monospace;font-size:8.5px;font-weight:400;color:#5a7a9a;}
+.codefig .fn.on{border-color:#d1620a;background:#fdf1e4;color:#a9601a;}
+.codefig .mov{display:block;margin-top:6px;transition:transform .26s ease;}
+.codefig .pbox{width:100%;height:28px;flex-direction:row;gap:4px;padding:0 2px;}
+.codefig .pbox .nm{font-size:8.5px;}
+.codefig .pbox .vv{font-size:8px;}
+.codefig .res{display:block;font-size:10px;margin-top:6px;white-space:normal;}
+.codefig .res b{font-family:Consolas,monospace;font-size:11px;color:#a9601a;}
+/* 手机上两列并排、间距只有 10，箭头仍是一条短横线，留着 */
+.codefig .res{font-size:8.5px;line-height:1.35;}
+.codefig .pbox{height:32px;}
+
+/* 演示二：堆上的格子缩到 28，十格才排得下 */
+.heapfig .htag{display:block;font-size:11px;font-weight:800;color:#2e8b57;line-height:1.3;}
+.heapfig .htag em{display:none;}
+.heapfig .hrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px;}
+.heapfig .pbox{flex:0 0 100%;width:104px;height:28px;flex-direction:row;gap:4px;padding:0 4px;margin-bottom:2px;}
+.heapfig .pbox .nm,.heapfig .pbox .vv{font-size:9px;}
+.heapfig .blk{display:flex;gap:3px;flex-wrap:wrap;max-width:100%;}
+.heapfig .cell{width:27px;height:27px;border-width:2px;border-radius:5px;
+  font-family:Consolas,monospace;font-size:9.5px;font-weight:700;color:#124f83;}
+.heapfig .cell.occ{font-size:7.5px;}
+.heapfig .mfig-arrows{display:none;}
+
+/* 演示三：四块地竖排，一行一块 */
+.flfig .fi{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 9px;
+  border:2px solid #b9d3e8;border-radius:8px;background:#fff;font-size:12px;color:#124f83;}
+.flfig .fi .no{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:#124f83;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;}
+.flfig .fi .st{margin-left:auto;font-size:10px;color:#8aa2b6;}
+.flfig .fi.done{border-color:#c7e0d2;background:#f3faf6;}
+.flfig .fi.done .no{background:#2e8b57;}
+.flfig .fi.done .st{color:#2e8b57;font-weight:700;}
+.flfig .fi.lost{border-color:#c0392b;background:#fdecea;}
+.flfig .fi.lost .no{background:#c0392b;}
+.flfig .fi.lost .st{color:#c0392b;font-weight:700;}
+
+/* 6.6 的三列对比表：手机上首列按内容收，否则"比什么"会被压成两行 */
+table.tb.cmp3 thead th:first-child{width:auto !important;white-space:nowrap !important;}
+table.tb.cmp3 tbody th{white-space:nowrap !important;width:auto !important;}
+
+/* ================= 8.1 结构体：四数组对照 / 40 格内存条 ================= */
+
+/* 四个数组 vs 结构体数组：手机版上下排，条的长度要按行重给 */
+.arrcmp{display:block;margin-top:10px;}
+.arrcmp > div{margin-top:10px;}
+.arrcmp .ac-h{font-size:12px;font-weight:800;color:#124f83;margin-bottom:4px;}
+.arrcmp .ac-line{display:flex;align-items:center;gap:7px;margin-top:5px;}
+.arrcmp .ac-line b{width:96px;flex:0 0 auto;white-space:nowrap;
+  font-family:Consolas,monospace;font-size:10px;color:#5a7a9a;font-weight:400;}
+.arrcmp .ac-line i{height:15px;border-radius:4px;flex:0 0 auto;}
+.arrcmp .ac-line i.bu{background:#b3cfe8;}
+.arrcmp .ac-line i.gn{background:#bfe3ce;}
+.arrcmp .ac-line i.og{background:#f8d3bd;}
+.arrcmp .ac-line i.pu{background:#dbc7ec;}
+.arrcmp .ac-line i.mx{background:linear-gradient(90deg,#b3cfe8 0 30%,#bfe3ce 30% 60%,#f8d3bd 60% 72%,#dbc7ec 72% 100%);}
+.arrcmp > div:first-child .ac-line:nth-of-type(2) i{width:44%;}
+.arrcmp > div:first-child .ac-line:nth-of-type(3) i{width:62%;}
+.arrcmp > div:first-child .ac-line:nth-of-type(4) i{width:33%;}
+.arrcmp > div:first-child .ac-line:nth-of-type(5) i{width:74%;}
+.arrcmp > div:last-child .ac-line i{width:74%;}
+
+/* 40 格内存条：8 列降到 8×44 才放得进 390，格子只留偏移号 */
+.layfig{display:block;}
+.laygrid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;}
+.laygrid .bc{height:34px;border:1px solid #d8e3ee;border-radius:5px;background:#fbfdff;
+  font-family:Consolas,monospace;font-size:9px;color:#b9cbd9;
+  display:flex;align-items:center;justify-content:center;}
+.layfig .laylegend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10px;color:#3a5a76;margin-top:7px;}
+.layfig .laylegend span{display:inline-flex;align-items:center;gap:4px;}
+.layfig .laylegend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;
+  border:1px solid #124f83;background:#b3cfe8;}
+.layfig .laylegend .sw.nm{border-color:#2e8b57;background:#bfe3ce;}
+.layfig .laylegend .sw.sx{border-color:#d1620a;background:#f8d3bd;}
+.layfig .laylegend .sw.mj{border-color:#7a4fa0;background:#dbc7ec;}
+.layfig .laylegend .sw.pd{border:1px dashed #5f7f99;background:#e4ecf3;}
+.layfig .laytot{display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+  font-size:11px;color:#3a5a76;margin-top:8px;line-height:1.3;}
+.layfig .laytot b{font-family:Consolas,monospace;font-size:12px;color:#124f83;}
+.layfig .laytot .eq{color:#9db3c6;font-weight:700;}
+.layfig .laytot.done .pv,.layfig .laytot.done .sv{color:#c0392b;}
+/* 成员底色在手机版要重写：页面内 style 不进来 */
+.layfig .bc.m-id.on{border-color:#124f83;background:#b3cfe8;color:#0b3556;font-weight:700;}
+.layfig .bc.m-nm.on{border-color:#2e8b57;background:#bfe3ce;color:#17603a;font-weight:700;}
+.layfig .bc.m-sx.on{border-color:#d1620a;background:#f8d3bd;color:#94440a;font-weight:700;}
+.layfig .bc.m-mj.on{border-color:#7a4fa0;background:#dbc7ec;color:#4f2c73;font-weight:700;}
+.layfig .bc.m-pd.on{border:2px dashed #5f7f99;
+  background:repeating-linear-gradient(45deg,#e4ecf3,#e4ecf3 5px,#cfdbe6 5px,#cfdbe6 10px);
+  color:#33556f;font-weight:700;}
+
+/* ================= 8.2 结构体数组：三块连续的地 ================= */
+/* 手机版放不下 976 宽的三列，改竖排；指针盒留在顶部显示当前地址 */
+.arrfig{display:block;}
+.arrfig .ptrrow{display:flex;justify-content:center;width:auto;transform:none !important;margin-bottom:6px;}
+.arrfig .mfig-arrows{display:none;}
+.arrfig .blocks{display:block;width:auto;}
+.arrfig .blk{box-sizing:border-box;width:auto;border:2px solid #b9d3e8;border-radius:8px;
+  background:#fff;padding:6px 9px;margin-top:5px;opacity:.45;
+  transition:opacity .2s ease,border-color .2s ease,background .2s ease;}
+.arrfig .blk.on{opacity:1;border-color:#124f83;background:#f4f9fd;}
+.arrfig .blk .nmr{font-size:12px;font-weight:700;color:#124f83;font-family:Consolas,monospace;}
+.arrfig .blk .fld{display:flex;justify-content:space-between;align-items:center;
+  gap:6px;margin-top:3px;font-size:11px;color:#33556f;}
+.arrfig .blk .fld b{font-size:12px;font-weight:700;color:#a9601a;font-family:Consolas,monospace;}
+.arrfig .blk .fld .k{font-size:9.5px;color:#7b93a8;font-family:Consolas,monospace;}
+.arrfig .gaparrow{width:auto;height:15px;font-size:9px;background:transparent;}
+.arrfig .addrs{display:none;}
+.arrfig .pbox{width:126px;height:32px;}
+.arrfig .pbox .nm,.arrfig .pbox .vv{font-size:11px;}
+/* pbox 在手机版的基础规则里是竖排，这里改回横排 */
+.arrfig .pbox{flex-direction:row;gap:5px;}
+
+/* ================= 8.3 传值与传址：两个栈帧 ================= */
+/* 手机版放不下左右两栏，箭头隐藏，两个栈帧改成上下排列 */
+.parfig{display:block;width:100%;}
+.parfig .mfig-arrows{display:none;}
+.parfig .frame{box-sizing:border-box;width:auto!important;border:2px solid #b9d3e8;
+  border-radius:8px;background:#f7fafd;padding:5px 9px;margin-top:6px;}
+.parfig .frame.callee{border-style:dashed;background:#fdfcfa;margin-top:10px;}
+.parfig .ftag{font-size:11px;line-height:1.3;}
+.parfig .fbody{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.parfig .vbox{box-sizing:border-box;width:auto;min-width:152px;border:2px solid #124f83;
+  border-radius:6px;background:#fff;padding:4px 8px;}
+.parfig .vbox .vh{font-size:11px;}
+.parfig .vbox .vf{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;margin-top:2px;}
+.parfig .vbox .vf .k{font-size:9.5px;}
+.parfig .vbox .vf b{font-size:11px;}
+.parfig .vbox.chg{border-color:#2e8b57;background:#f3faf6;}
+.parfig .vbox.chg .vf b{color:#2e8b57;}
+.parfig .tag{font-size:10px;}
+.parfig .pbox{width:112px;height:30px;flex-direction:row;gap:5px;}
+.parfig .pbox .nm,.parfig .pbox .vv{font-size:11px;}
+
+/* ================= 8.4 共用体：三条带叠在四个字节上 ================= */
+/* 页面内 style 不进手机版，色带、格子、读法文字都要重写一遍 */
+.unifig{display:block;width:100%;}
+.unifig .unibars{display:flex;flex-direction:column;gap:5px;}
+.unifig .ubrow{display:flex;align-items:center;gap:8px;}
+.unifig .ubname{width:76px;flex:0 0 auto;font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#33556f;}
+.unifig .ubrow.hot .ubname{color:#c0392b;}
+.unifig .ubtrack{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;flex:1;}
+.unifig .ubtrack i{height:16px;border-radius:3px;border:1px solid transparent;display:block;}
+.unifig .ubtrack.m i{background:#b3cfe8;border-color:#124f83;}
+.unifig .ubtrack.x i{background:#f8d3bd;border-color:#d1620a;}
+.unifig .ubtrack.pc i{background:#bfe3ce;border-color:#2e8b57;}
+.unifig .ubrow.hot .ubtrack i{box-shadow:0 0 0 2px rgba(192,57,43,.20);}
+.unifig .unigrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-left:84px;}
+.unifig .unigrid .uc{height:42px;border:1px solid #b9d3e8;border-radius:5px;background:#fbfdff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#9db3c6;}
+.unifig .unigrid .uc.w-m{border-color:#124f83;background:#dcebf8;color:#0b3556;}
+.unifig .unigrid .uc.w-x{border-color:#d1620a;background:#fde7d4;color:#94440a;}
+.unifig .unigrid .uc.w-pc{border-color:#2e8b57;background:#dff2e7;color:#17603a;}
+.unifig .unigrid .uc.stale{border-color:#c7d5e0;color:#7b93a8;
+  background:repeating-linear-gradient(45deg,#eef3f8,#eef3f8 5px,#dde7f0 5px,#dde7f0 10px);}
+.unifig .uniread{margin-left:84px;font-size:12px;font-weight:700;line-height:1.4;color:#124f83;}
+.unifig .uniread .hl{color:#c0392b;}
+
+</style>
+</head>
+<body>
+<div class="topbar"><h1>第 8 章（二）结构体指针与函数参数</h1><button class="btn-toc" id="btnToc">目录 <span class="arrow">▼</span></button></div>
+<div class="toc-panel" id="tocPanel"><div class="toc-group open"><div class="toc-group-title">开场 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec1">封面</a><a href="#sec2">本讲：一份拷贝，还是一个地址</a></div></div><div class="toc-group"><div class="toc-group-title">一、结构体指针 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec3">结构体指针：指向整块，不指向成员</a><a href="#sec4">两种写法：(*p). 与 -&gt;</a><a href="#sec5">例 8-5：用指针遍历结构体数组</a><a href="#sec6">用数据当哨兵：能跑，但不可靠</a><a href="#sec7">指针加 1，走多远</a></div></div><div class="toc-group"><div class="toc-group-title">二、作函数参数 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec8">演示：传一份，还是传地址</a><a href="#sec9">能作参数的四种东西</a><a href="#sec10">结构体变量作参数：整份拷贝</a><a href="#sec11">例 8-6：结构体变量作参数</a><a href="#sec12">结构体指针作参数：只传一个地址</a><a href="#sec13">例 8-7：结构体指针作参数</a><a href="#sec14">结构体数组作参数：退化成指针</a><a href="#sec15">例 8-8：三个函数各管一件事</a></div></div><div class="toc-group"><div class="toc-group-title">三、返回值 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec16">返回结构体，还是返回指针</a><a href="#sec17">例 8-9 与 8-10：同一个查找，两种返回</a></div></div><div class="toc-group"><div class="toc-group-title">收尾 <span class="arrow">▼</span></div><div class="toc-items"><a href="#sec18">本讲小结</a><a href="#sec19">结束</a></div></div></div>
+<div class="content"><div class="section cover" id="sec1">
+    <div class="cover-inner">
+      <div class="cover-kicker">武汉理工大学 人工智能学院</div>
+      <h1>结构体指针与函数参数</h1>
+      <div class="cover-bar"></div>
+      <div class="cover-sub">第 8 章（二）结构体 · 传一份，还是传地址</div>
+      <div class="cover-meta">主讲：李　民</div>
+    </div>
+  </div><div class="section" id="sec2"><div class="section-title">本讲：一份拷贝，还是一个地址</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">问题的来源</span>
+        第 6 章讲过：传值改不了实参，传地址可以。结构体把这件事放大了——一个 <code class="inline">struct Student</code> 四十多字节，整份拷过去代价不小。
+      </div>
+      <table class="tb compact" style="margin-top:12px">
+        <thead><tr><th style="">要解决什么</th><th style="">靠什么</th><th>关键点</th></tr></thead>
+        <tbody>
+          <tr><th>用地址访问成员</th><td><code class="inline">-&gt;</code> 运算符</td><td>与 <code class="inline">(*p).</code> 完全等价</td></tr>
+          <tr><th>指针走过数组</th><td>指针加减</td><td>步长是 <code class="inline">sizeof(结构体)</code>，不是 1</td></tr>
+          <tr><th>函数里改调用者的数据</th><td>传指针</td><td>传值拷一整份，传址只拷一个地址</td></tr>
+          <tr><th>带回多个值</th><td>返回结构体</td><td>一次带回一组，代价是要拷回来</td></tr>
+        </tbody>
+      </table>
+      <div class="box key tight" style="margin-top:12px">
+        <span class="label">一条判断标准</span>
+        函数里要不要改调用者的数据？要改就传指针；只读不改，传值最安全——但成员很多时，传指针更快，这时加上 <code class="inline">const</code> 表达"不打算改"。
+      </div>
+    </div><div class="section" id="sec3"><div class="section-title">结构体指针：指向整块，不指向成员</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">能指什么</span>
+        结构体指针可以指向同类型的变量和数组元素，<b>不能指向成员</b>——成员有自己的类型，要用那个类型的指针。
+      </div>
+<pre class="code" style="margin-top:12px"><span class="kw">struct</span> Test {
+    <span class="kw">char</span> name[<span class="num">10</span>];
+    <span class="kw">int</span> score;
+};
+
+<span class="kw">struct</span> Test math[<span class="num">100</span>], stu1, *p1 = &amp;stu1, *p2 = math;</pre>
+      <div class="two" style="margin-top:12px;align-items:start">
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">p1 指向一个变量</span>
+          <code class="inline">&amp;stu1</code> 是整块的地址。<code class="inline">p1</code> 加 1 会跳到这块之后，不是跳到 <code class="inline">name</code>。
+        </div>
+        <div class="box tip tight" style="margin-top:0">
+          <span class="label">p2 指向首元素</span>
+          数组名 <code class="inline">math</code> 退化为 <code class="inline">&amp;math[0]</code>，类型是 <code class="inline">struct Test *</code>，与 <code class="inline">p2</code> 匹配。
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:10px">
+        <span class="label">类型必须完全一致</span>
+        <code class="inline">int *</code> 不能指向 <code class="inline">struct Test</code>。编译器只按类型判断，指错了它也不会替你换算偏移。
+      </div>
+    </div><div class="section" id="sec4"><div class="section-title">两种写法：(*p). 与 -&gt;</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">两种写法完全等价</span>
+        通过指针取成员，可以先解引用再取成员，也可以直接用箭头。编译器生成的代码一样。
+      </div>
+<pre class="code" style="margin-top:12px">(*p1).name        <span class="cmt">/* 圆括号不能省 */</span>
+p1-&gt;name          <span class="cmt">/* 与上一行等价，写得少，读得清 */</span></pre>
+      <div class="two" style="margin-top:12px;align-items:start">
+        <div class="box red tight" style="margin-top:0">
+          <span class="label">为什么必须加括号</span>
+          成员运算符 <code class="inline">.</code> 的优先级高于 <code class="inline">*</code>。写 <code class="inline">*p1.name</code>，编译器读成 <code class="inline">*(p1.name)</code>，而 <code class="inline">p1</code> 是指针，没有 <code class="inline">name</code> 这个成员。
+        </div>
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">箭头是语法糖</span>
+          <code class="inline">p-&gt;name</code> 就是 <code class="inline">(*p).name</code> 的简写。看到箭头，心里读成"p 指向的那块的 name"。
+        </div>
+      </div>
+      <div class="box tip tight" style="margin-top:10px">
+        <span class="label">优先级表里记两条</span>
+        <code class="inline">.</code> 和 <code class="inline">-&gt;</code> 同级，都比 <code class="inline">*</code> 高；<code class="inline">++</code> 又比它们高。所以 <code class="inline">(*p)++</code> 与 <code class="inline">*p++</code> 是两件事。
+      </div>
+    </div><div class="section" id="sec5"><div class="section-title">例 8-5：用指针遍历结构体数组</div>
+      <div class="two" style="grid-template-columns:1.32fr 1fr;align-items:start">
+        <div>
+<pre class="code" style="margin-top:0"><span class="kw">struct</span> Test {
+    <span class="kw">char</span> name[<span class="num">6</span>];
+    <span class="kw">int</span> score;
+};
+
+<span class="kw">int</span> main() {
+    <span class="kw">struct</span> Test math[<span class="num">3</span>] = {
+        {<span class="str">"Tom"</span>, <span class="num">85</span>}, {<span class="str">"Jerry"</span>, <span class="num">92</span>}
+    }, *p;
+    p = math;
+    <span class="kw">for</span> (; (*p).score != <span class="num">0</span>; p++)
+        printf(<span class="str">"%s %d\n"</span>, (*p).name, p-&gt;score);
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </div>
+        <div>
+          <div class="box tight" style="margin-top:0">
+            <span class="label">两种取法混着用</span>
+            同一个循环里 <code class="inline">(*p).name</code> 与 <code class="inline">p-&gt;score</code> 并存，正好说明它们等价。
+          </div>
+          <div class="box key tight">
+            <span class="label">循环靠 p++ 推进</span>
+            <code class="inline">p++</code> 每次加一个元素的大小（本例 12 字节），不是加 1。
+          </div>
+          <div class="box warn tight">
+            <span class="label">终止条件有问题</span>
+            见下一页。<code class="inline">(*p).score != 0</code> 是拿数据当哨兵，不靠数组长度。
+          </div>
+        </div>
+      </div>
+    </div><div class="section" id="sec6"><div class="section-title">用数据当哨兵：能跑，但不可靠</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">为什么这个例子能停下来</span>
+        <code class="inline">math[3]</code> 只给了两个初值，第三个元素的全部成员被补 0，<code class="inline">score</code> 正好是 0，循环在这里停住。
+      </div>
+      <table class="tb compact" style="margin-top:12px">
+        <thead><tr><th style="">前提</th><th>一旦不成立</th></tr></thead>
+        <tbody>
+          <tr><th>第三个元素恰好被补 0</th><td>局部数组不给初值，<code class="inline">score</code> 是垃圾值，循环继续往下走</td></tr>
+          <tr><th>数据里没有 0 分</th><td>真有 0 分的学生，会在那里提前停下</td></tr>
+        </tbody>
+      </table>
+      <div class="box key tight" style="margin-top:12px">
+        <span class="label">正确写法：把长度传进来</span>
+        <code class="inline">for (i = 0; i &lt; n; i++)</code> 或 <code class="inline">for (p = math; p &lt; math + n; p++)</code>。数组的长度只有写代码的人知道，指针自己不知道。
+      </div>
+<pre class="code" style="margin-top:10px"><span class="kw">for</span> (p = math; p &lt; math + <span class="num">3</span>; p++)
+    printf(<span class="str">"%s %d\n"</span>, p-&gt;name, p-&gt;score);</pre>
+    </div><div class="section" id="sec7"><div class="section-title">指针加 1，走多远</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">规则与第 6 章相同</span>
+        指针加减的步长由它指向的类型决定。指向 <code class="inline">struct Test</code>，一步就是 <code class="inline">sizeof(struct Test)</code> 个字节。
+      </div>
+      <table class="tb compact" style="margin-top:12px">
+        <thead><tr><th style="">指针类型</th><th style="">sizeof</th><th>加 1 走多少</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">char *</code></td><td>1</td><td>1 字节</td></tr>
+          <tr><td><code class="inline">int *</code></td><td>4</td><td>4 字节</td></tr>
+          <tr><td><code class="inline">struct Test *</code></td><td>12（本例）</td><td>12 字节，正好跳过一个元素</td></tr>
+        </tbody>
+      </table>
+      <div class="two" style="margin-top:12px;align-items:start">
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">所以 p++ 等于跳到下一个元素</span>
+          <code class="inline">*(p + 1)</code> 与 <code class="inline">p[1]</code> 是同一个元素。指针算术自动按类型缩放。
+        </div>
+        <div class="box warn tight" style="margin-top:0">
+          <span class="label">别自己乘 sizeof</span>
+          <code class="inline">(char *)p + 12</code> 得到的是同一个地址，但类型变成 <code class="inline">char *</code>，再解引用就只读一个字节。
+        </div>
+      </div>
+    </div><div class="section" id="sec8"><div class="section-title">演示：传一份，还是传地址</div>
+      <div class="demo" data-demo="par" data-hint="点「下一步」：先看传值拷了多大一份、改完为什么没影响；再看传址只拷一个地址，改的就是原件。">
+        <div class="demo-head">
+          <div class="demo-title">同样一句 <code class="inline">score = 100</code>，一个改不动，一个改得动</div>
+          <div>
+            <button class="demo-btn ghost" data-act="prev">上一步</button>
+            <button class="demo-btn" data-act="next">下一步</button>
+            <button class="demo-btn ghost" data-act="auto">连播</button>
+            <button class="demo-btn ghost" data-act="reset">重置</button>
+          </div>
+        </div>
+        <div class="demolay" style="grid-template-columns:440px 1fr;gap:26px;align-items:center">
+          <div class="cview" style="">
+            <div class="cl"><span class="kw">struct</span> Test { <span class="kw">char</span> name[<span class="num">6</span>]; <span class="kw">int</span> score; };</div>
+            <div class="cl"></div>
+            <div class="cl"><span class="kw">void</span> byVal(<span class="kw">struct</span> Test t) {</div>
+            <div class="cl">    t.score = <span class="num">100</span>;</div>
+            <div class="cl">}</div>
+            <div class="cl"><span class="kw">void</span> byPtr(<span class="kw">struct</span> Test *p) {</div>
+            <div class="cl">    p-&gt;score = <span class="num">100</span>;</div>
+            <div class="cl">}</div>
+            <div class="cl"></div>
+            <div class="cl"><span class="kw">struct</span> Test a = {<span class="str">"Tom"</span>, <span class="num">85</span>};</div>
+            <div class="cl">byVal(a);    <span class="cmt">/* a.score 仍是 85 */</span></div>
+            <div class="cl">byPtr(&amp;a);   <span class="cmt">/* a.score 变成 100 */</span></div>
+          </div>
+          <div class="mfig parfig" id="par-fig">
+            <svg class="mfig-arrows" id="par-arrows"></svg>
+            <div class="frame main">
+              <div class="ftag">主调函数 main 的栈帧</div>
+              <div class="fbody">
+                <div class="vbox" data-k="a">
+                  <div class="vh">a</div>
+                  <div class="vf"><span class="k">name</span><b data-k="an">Tom</b></div>
+                  <div class="vf"><span class="k">score</span><b data-k="as">85</b></div>
+                </div>
+                <div class="tag" data-k="atag">12 字节</div>
+              </div>
+            </div>
+            <div class="frame callee">
+              <div class="ftag" data-k="ctag">被调函数的栈帧（尚未进入）</div>
+              <div class="fbody">
+                <div class="vbox dim" data-k="t">
+                  <div class="vh">t（形参）</div>
+                  <div class="vf"><span class="k">name</span><b>Tom</b></div>
+                  <div class="vf"><span class="k">score</span><b data-k="ts">85</b></div>
+                </div>
+                <div class="pbox none" data-k="p" style="display:none"><span class="nm">p</span><span class="vv">?</span></div>
+                <div class="tag" data-k="btag"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-note"></div>
+        <div class="demo-ctl"><span class="demo-prog"></span></div>
+      </div>
+    </div><div class="section" id="sec9"><div class="section-title">能作参数的四种东西</div>
+      <table class="tb compact" style="margin-top:0">
+        <thead><tr><th style="">传什么</th><th style="">怎么传</th><th>函数里能不能改到外面</th></tr></thead>
+        <tbody>
+          <tr><th>结构体变量的成员</th><td>与普通变量相同</td><td>不能，传值</td></tr>
+          <tr><th>结构体变量自身</th><td>整个结构体</td><td>不能，传值，且要拷一整份</td></tr>
+          <tr><th>结构体数组</th><td>数组名</td><td>能，退化为首地址</td></tr>
+          <tr><th>指向结构体的指针</th><td>地址</td><td>能，改的是原件</td></tr>
+        </tbody>
+      </table>
+      <div class="box key tight" style="margin-top:12px">
+        <span class="label">一句话分辨</span>
+        传的是"值"就改不到外面，传的是"地址"就改得到。结构体变量是值，结构体数组名和指针是地址。
+      </div>
+      <div class="box tip tight" style="margin-top:10px">
+        <span class="label">成员作参数只是普通传值</span>
+        <code class="inline">show(stu1.score)</code> 与 <code class="inline">show(85)</code> 没有区别。函数拿到的是那个 <code class="inline">int</code> 的副本，与结构体再无关系。
+      </div>
+    </div><div class="section" id="sec10"><div class="section-title">结构体变量作参数：整份拷贝</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">发生了什么</span>
+        调用时把整个结构体的内容复制给形参。形参是另一块独立的内存，成员一个一个对应过去。
+      </div>
+      <div class="two" style="margin-top:12px;align-items:start">
+        <div>
+          <div class="s-sub" style="margin-top:0">代价</div>
+          <table class="tb compact" style="margin-top:8px">
+            <tbody>
+              <tr><th>拷贝量</th><td>整块，含填充字节</td></tr>
+              <tr><th>成员多时</th><td>时间和栈空间都跟着涨</td></tr>
+              <tr><th>改得动吗</th><td>改不动，改的是副本</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="s-sub blue" style="margin-top:0">什么时候仍然该用</div>
+          <div class="box key tight" style="margin-top:8px">
+            <span class="label">只读、成员少</span>
+            函数只是看一眼数据、不打算改，传值最安全——调用者的数据绝对动不了。成员一多再换成指针加 <code class="inline">const</code>。
+          </div>
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:12px">
+        <span class="label">教材上那句"影响执行效率"具体指什么</span>
+        每次调用都要在栈上开一块与实参同样大的空间，再逐字节复制。<code class="inline">struct Student</code> 40 字节，循环里调一万次就是 400KB 的搬运量。
+      </div>
+    </div><div class="section" id="sec11"><div class="section-title">例 8-6：结构体变量作参数</div>
+      <div class="two" style="grid-template-columns:1.3fr 1fr;align-items:start">
+        <div>
+<pre class="code" style="margin-top:0"><span class="kw">struct</span> Test { <span class="kw">char</span> name[<span class="num">10</span>]; <span class="kw">int</span> score; };
+
+<span class="kw">void</span> show(<span class="kw">struct</span> Test person);
+
+<span class="kw">int</span> main() {
+    <span class="kw">struct</span> Test math = {<span class="str">"李雷"</span>, <span class="num">85</span>};
+    show(math);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">void</span> show(<span class="kw">struct</span> Test person) {
+    printf(<span class="str">"%s %d\n"</span>, person.name, person.score);
+}</pre>
+        </div>
+        <div>
+          <div class="box tight" style="margin-top:0">
+            <span class="label">形参写全类型</span>
+            <code class="inline">void show(struct Test person)</code>。<code class="inline">struct</code> 不能省，除非用了 <code class="inline">typedef</code>。
+          </div>
+          <div class="box key tight">
+            <span class="label">实参与形参是两个变量</span>
+            地址不同。<code class="inline">main</code> 里的 <code class="inline">math</code> 和 <code class="inline">show</code> 里的 <code class="inline">person</code>，内容一样，位置不同。
+          </div>
+          <div class="box tip tight">
+            <span class="label">运行结果</span>
+            <code class="inline">李雷 85</code>
+          </div>
+        </div>
+      </div>
+    </div><div class="section" id="sec12"><div class="section-title">结构体指针作参数：只传一个地址</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">传的是什么</span>
+        只传实参的地址，8 个字节（64 位）。系统给形参开一个指针大小的格子，不再复制整个结构体。
+      </div>
+      <div class="two" style="margin-top:12px;align-items:start">
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">好处一：省</span>
+          拷贝量从"整块 40 字节"降到 8 字节。结构体再大，传参开销不变。
+        </div>
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">好处二：改得动</span>
+          函数里通过 <code class="inline">p-&gt;score = 100</code> 改的，就是调用者那块内存。
+        </div>
+      </div>
+      <div class="box warn tight" style="margin-top:12px">
+        <span class="label">代价：调用者要能接受被改</span>
+        传指针就是给了函数修改权。只想读不想改，形参写 <code class="inline">const struct Test *p</code>，让编译器替你拦下写操作。
+      </div>
+      <div class="box tip tight" style="margin-top:10px">
+        <span class="label">实参写什么</span>
+        <code class="inline">show(&amp;math)</code> 传变量地址；<code class="inline">show(pte)</code> 传一个已有指针。两者形参都是 <code class="inline">struct Test *</code>。
+      </div>
+    </div><div class="section" id="sec13"><div class="section-title">例 8-7：结构体指针作参数</div>
+      <div class="two" style="grid-template-columns:1.3fr 1fr;align-items:start">
+        <div>
+<pre class="code" style="margin-top:0"><span class="kw">struct</span> Test { <span class="kw">char</span> name[<span class="num">10</span>]; <span class="kw">int</span> score; };
+
+<span class="kw">void</span> show(<span class="kw">struct</span> Test *pt);
+
+<span class="kw">int</span> main() {
+    <span class="kw">struct</span> Test math    = {<span class="str">"李雷"</span>, <span class="num">85</span>};
+    <span class="kw">struct</span> Test english = {<span class="str">"韩梅梅"</span>, <span class="num">95</span>};
+    <span class="kw">struct</span> Test *pte = &amp;english;
+
+    show(&amp;math);
+    show(pte);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">void</span> show(<span class="kw">struct</span> Test *pt) {
+    printf(<span class="str">"%s's score was %d.\n"</span>, (*pt).name, pt-&gt;score);
+}</pre>
+        </div>
+        <div>
+          <div class="box tight" style="margin-top:0">
+            <span class="label">两种实参都行</span>
+            <code class="inline">&amp;math</code> 是地址，<code class="inline">pte</code> 本身就是地址。形参一律是 <code class="inline">struct Test *</code>。
+          </div>
+          <div class="box key tight">
+            <span class="label">同一行里两种写法</span>
+            <code class="inline">(*pt).name</code> 与 <code class="inline">pt-&gt;score</code> 并存，正好再确认一次它们等价。
+          </div>
+          <div class="box tip tight">
+            <span class="label">运行结果</span>
+            <code class="inline">李雷's score was 85.</code><br>
+            <code class="inline">韩梅梅's score was 95.</code>
+          </div>
+        </div>
+      </div>
+    </div><div class="section" id="sec14"><div class="section-title">结构体数组作参数：退化成指针</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">与第 6 章同一条规则</span>
+        形参写 <code class="inline">struct Test t[]</code>，编译器按 <code class="inline">struct Test *t</code> 处理。传的是首地址，函数里改的就是原数组。
+      </div>
+      <table class="tb compact" style="margin-top:12px">
+        <thead><tr><th style="">写法</th><th>实际含义</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">void f(struct Test t[])</code></td><td>指针，无法得知长度</td></tr>
+          <tr><td><code class="inline">void f(struct Test t[5])</code></td><td>同样是指针，那个 5 编译器不看</td></tr>
+          <tr><td><code class="inline">void f(struct Test *t)</code></td><td>指针，与上面两种等价</td></tr>
+        </tbody>
+      </table>
+      <div class="box warn tight" style="margin-top:12px">
+        <span class="label">所以长度必须另传</span>
+        <code class="inline">void f(struct Test t[], int n)</code>。函数里 <code class="inline">sizeof(t)</code> 得到的是指针大小 8，不是整个数组。
+      </div>
+      <div class="box tip tight" style="margin-top:10px">
+        <span class="label">主调这边还能算长度</span>
+        数组没退化时，<code class="inline">sizeof(math)/sizeof(math[0])</code> 仍然有效。这个算式只能写在主调函数里。
+      </div>
+    </div><div class="section" id="sec15"><div class="section-title">例 8-8：三个函数各管一件事</div>
+      <div class="two" style="grid-template-columns:1fr 1fr;align-items:start">
+        <div>
+<pre class="code" style="margin-top:0"><span class="kw">void</span> input(<span class="kw">struct</span> Test t[], <span class="kw">int</span> n);
+<span class="kw">void</span> sort (<span class="kw">struct</span> Test t[], <span class="kw">int</span> n);
+<span class="kw">void</span> output(<span class="kw">struct</span> Test t[], <span class="kw">int</span> n);
+
+<span class="kw">int</span> main() {
+    <span class="kw">struct</span> Test math[<span class="num">5</span>];
+    input(math, <span class="num">5</span>);
+    sort (math, <span class="num">5</span>);
+    output(math, <span class="kw">sizeof</span>(math) / <span class="kw">sizeof</span>(math[<span class="num">0</span>]));
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+        </div>
+        <div>
+<pre class="code" style="margin-top:0"><span class="kw">void</span> sort(<span class="kw">struct</span> Test t[], <span class="kw">int</span> n) {
+    <span class="kw">struct</span> Test temp;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++)
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="num">1</span>; j &lt; n; j++)
+            <span class="kw">if</span> (t[i].score &lt; t[j].score) {
+                temp = t[i];
+                t[i] = t[j];
+                t[j] = temp;
+            }
+}</pre>
+        </div>
+      </div>
+      <div class="two" style="margin-top:10px;align-items:start">
+        <div class="box key tight" style="margin-top:0">
+          <span class="label">三个函数都改同一个数组</span>
+          传的是首地址，<code class="inline">input</code> 填进去的数据，<code class="inline">sort</code> 和 <code class="inline">output</code> 看到的就是同一块。
+        </div>
+        <div class="box warn tight" style="margin-top:0">
+          <span class="label">长度只能在这三处各写一次</span>
+          或者在主调算好传进去。函数内部没有别的办法知道数组有多长。
+        </div>
+      </div>
+    </div><div class="section" id="sec16"><div class="section-title">返回结构体，还是返回指针</div>
+      <div class="box tight" style="margin-top:0">
+        <span class="label">先说为什么要返回结构体</span>
+        函数通常只能返回一个值。要带回多个类型不同的数据，老办法是多加几个传址参数，参数一多就难读。结构体把它们打包，一次带回。
+      </div>
+      <table class="tb compact" style="margin-top:12px">
+        <thead><tr><th style="">返回什么</th><th style="">发生了什么</th><th>适合</th></tr></thead>
+        <tbody>
+          <tr><th>结构体变量</th><td>把整块复制给调用者的接收变量</td><td>成员少、要的是一份独立的副本</td></tr>
+          <tr><th>结构体指针</th><td>只返回地址，不复制内容</td><td>返回数组里的某个元素，本就在内存中</td></tr>
+        </tbody>
+      </table>
+      <div class="box warn tight" style="margin-top:12px">
+        <span class="label">返回局部变量的地址是错的</span>
+        函数里的局部结构体在返回后就被回收。返回它的地址，调用者拿到的是悬垂指针。返回指针时，指针必须指向调用者提供的数组，或堆上的空间。
+      </div>
+      <div class="box key tight" style="margin-top:10px">
+        <span class="label">怎么选</span>
+        要找的是"数组里的哪一个"，返回指针最自然——那个元素本来就在数组里，不需要复制。要的是一份能独立修改的数据，返回结构体变量。
+      </div>
+    </div><div class="section" id="sec17"><div class="section-title">例 8-9 与 8-10：同一个查找，两种返回</div>
+      <div class="two" style="grid-template-columns:1fr 1fr;align-items:start">
+        <div>
+          <div class="s-sub" style="margin-top:0">返回结构体变量</div>
+<pre class="code" style="margin-top:6px"><span class="kw">struct</span> Test findmax(<span class="kw">struct</span> Test t[], <span class="kw">int</span> n) {
+    <span class="kw">int</span> j = <span class="num">0</span>, max = t[<span class="num">0</span>].score;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; n; i++)
+        <span class="kw">if</span> (t[i].score &gt; max) {
+            max = t[i].score;
+            j = i;
+        }
+    <span class="kw">return</span> t[j];        <span class="cmt">/* 复制一整块 */</span>
+}
+
+<span class="kw">struct</span> Test maxmath = findmax(math, <span class="num">5</span>);</pre>
+        </div>
+        <div>
+          <div class="s-sub blue" style="margin-top:0">返回结构体指针</div>
+<pre class="code" style="margin-top:6px"><span class="kw">struct</span> Test *findmax(<span class="kw">struct</span> Test *p, <span class="kw">int</span> n) {
+    <span class="kw">int</span> j = <span class="num">0</span>, max = p-&gt;score;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; n; i++)
+        <span class="kw">if</span> ((p + i)-&gt;score &gt; max) {
+            max = (p + i)-&gt;score;
+            j = i;
+        }
+    <span class="kw">return</span> p + j;       <span class="cmt">/* 只给地址 */</span>
+}
+
+<span class="kw">struct</span> Test *maxp = findmax(math, <span class="num">5</span>);</pre>
+        </div>
+      </div>
+      <div class="box key tight" style="margin-top:10px">
+        <span class="label">差别就在返回值那一行</span>
+        <code class="inline">return t[j]</code> 复制整块，之后 <code class="inline">maxmath</code> 是独立的一份，改它不影响数组。<code class="inline">return p + j</code> 只给地址，<code class="inline">maxp</code> 指向数组里那个元素，改它就是改数组。
+      </div>
+    </div><div class="section" id="sec18"><div class="section-title">本讲小结</div>
+      <table class="tb compact" style="margin-top:0">
+        <thead><tr><th style="">主题</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><th>结构体指针</th><td>指向变量和数组元素，不指向成员；类型必须完全匹配</td></tr>
+          <tr><th>两种取法</th><td><code class="inline">(*p).x</code> 与 <code class="inline">p-&gt;x</code> 等价；<code class="inline">.</code> 优先级高于 <code class="inline">*</code>，括号不能省</td></tr>
+          <tr><th>步长</th><td>加 1 走 <code class="inline">sizeof(结构体)</code> 字节；遍历要靠传入的长度，不能靠数据里的 0</td></tr>
+          <tr><th>传参</th><td>成员、变量是值，改不到外面；数组名、指针是地址，改得到</td></tr>
+          <tr><th>返回</th><td>返回变量复制一整块；返回指针只给地址，但不能返回局部变量的地址</td></tr>
+        </tbody>
+      </table>
+      <div class="two" style="margin-top:10px;align-items:start">
+        <div class="box red tight" style="margin-top:0">
+          <span class="label">三处易错</span>
+          ① 漏了 <code class="inline">(*p).</code> 的括号；② 以为 <code class="inline">t[5]</code> 这种形参能限制长度；③ 返回局部结构体的地址。
+        </div>
+        <div class="box tip tight" style="margin-top:0">
+          <span class="label">下一讲</span>
+          结构体把"同一个人"的几样数据装在一起。最后看一种相反的用法：几个成员共用同一块内存，同一时刻只能用一个。
+        </div>
+      </div>
+    </div><div class="section end" id="sec19">
+    <div class="end-inner">
+      <h2>谢谢</h2>
+      <p>第 8 章（二）结构体指针与函数参数</p>
+    </div>
+  </div></div>
+<script>
+(function () {
+  'use strict';
+
+  /* 通用分步演示驱动：上一步 / 下一步 / 连播 / 重置，翻到本页时自动复位 */
+  function bind(root, steps, paint) {
+    var note = root.querySelector('.demo-note');
+    var prog = root.querySelector('.demo-prog');
+    var hint = root.getAttribute('data-hint') || '点击“下一步”开始。';
+    var total = steps.length;
+    var idx = -1;
+    var bn = root.querySelector('[data-act="next"]');
+    var bp = root.querySelector('[data-act="prev"]');
+    var br = root.querySelector('[data-act="reset"]');
+    var ba = root.querySelector('[data-act="auto"]');
+    var timer = null;
+
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (ba) { ba.textContent = '连播'; ba.classList.remove('playing'); }
+    }
+
+    function render() {
+      var s = idx >= 0 ? steps[idx] : null;
+      paint(s);
+      if (note) note.textContent = s ? s.note : hint;
+      if (prog) prog.textContent = (idx + 1) + ' / ' + total;
+      if (bp) bp.disabled = (idx < 0);
+      if (bn) bn.disabled = (idx >= total - 1);
+    }
+    if (bn) bn.onclick = function (e) { e.stopPropagation(); stopAuto(); if (idx < total - 1) { idx += 1; render(); } };
+    if (bp) bp.onclick = function (e) { e.stopPropagation(); stopAuto(); if (idx >= 0) { idx -= 1; render(); } };
+    if (br) br.onclick = function (e) { e.stopPropagation(); stopAuto(); idx = -1; render(); };
+    if (ba) ba.onclick = function (e) {
+      e.stopPropagation();
+      if (timer) { stopAuto(); return; }
+      if (idx >= total - 1) { idx = -1; render(); }
+      ba.textContent = '暂停';
+      ba.classList.add('playing');
+      timer = setInterval(function () {
+        if (idx >= total - 1) { stopAuto(); return; }
+        idx += 1; render();
+      }, 1500);
+    };
+
+    root.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    var slide = root;
+    while (slide && String(slide.className).indexOf('slide') < 0) slide = slide.parentNode;
+    if (slide && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (slide.classList.contains('active')) { stopAuto(); idx = -1; render(); }
+      }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+    }
+    render();
+  }
+  window.__bind = bind;
+})();
+
+/* ================= 8_3 演示：传一份，还是传地址 ================= */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function pxy(fig, el, sx, sy) {
+    var fr = fig.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    var k = fr.width / (fig.offsetWidth || fr.width) || 1;
+    return {
+      x: (r.left - fr.left + r.width * (sx == null ? 0.5 : sx)) / k,
+      y: (r.top - fr.top + r.height * (sy == null ? 0.5 : sy)) / k
+    };
+  }
+
+  function line(svg, a, b, col, w, dash) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len, uy = dy / len;
+    var L = 12, H = 6;
+
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M' + a.x + ',' + a.y + ' L' + (b.x - ux * 9) + ',' + (b.y - uy * 9));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', col);
+    path.setAttribute('stroke-width', w || 4);
+    path.setAttribute('stroke-linecap', 'round');
+    if (dash) path.setAttribute('stroke-dasharray', '10 7');
+    svg.appendChild(path);
+
+    var poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('points', [
+      b.x + ',' + b.y,
+      (b.x - ux * L + uy * H) + ',' + (b.y - uy * L - ux * H),
+      (b.x - ux * L - uy * H) + ',' + (b.y - uy * L + ux * H)
+    ].join(' '));
+    poly.setAttribute('fill', col);
+    svg.appendChild(poly);
+  }
+
+  function clear(svg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+  }
+
+  var root = document.querySelector('[data-demo="par"]');
+  if (!root || !window.__bind) return;
+
+  var fig = root.querySelector('#par-fig');
+  var svg = root.querySelector('#par-arrows');
+  var lines = Array.prototype.slice.call(root.querySelectorAll('.cview .cl'));
+
+  var a = root.querySelector('[data-k="a"]');
+  var as = root.querySelector('[data-k="as"]');
+  var t = root.querySelector('[data-k="t"]');
+  var ts = root.querySelector('[data-k="ts"]');
+  var p = root.querySelector('[data-k="p"]');
+  var pv = p.querySelector('.vv');
+  var ctag = root.querySelector('[data-k="ctag"]');
+  var btag = root.querySelector('[data-k="btag"]');
+
+  var STEPS = [
+    { mode: 'none', line: 9, aval: '85', tval: '85', ahot: false, thot: false,
+      note: '主函数里一个 a，12 字节。先记住它的 score 是 85，后面看它会不会变。' },
+    { mode: 'val', line: 10, aval: '85', tval: '85', ahot: false, thot: false,
+      note: '调用 byVal(a)。实参是变量 a 本身，函数据此开出一块形参 t 的格子。' },
+    { mode: 'val', line: 10, aval: '85', tval: '85', ahot: false, thot: false,
+      note: '把 a 整块复制给 t：12 个字节，name 和 score 一起搬。现在有两份一模一样的数据。' },
+    { mode: 'val', line: 3, aval: '85', tval: '100', ahot: false, thot: true,
+      note: 't.score = 100。改的是 t——被调函数自己那块。a 在另一个栈帧里，一点没动。' },
+    { mode: 'gone', line: 4, aval: '85', tval: '100', ahot: false, thot: true,
+      note: '函数返回，形参 t 的栈帧被回收。回到 main，a.score 还是 85。传值改不到外面。' },
+    { mode: 'ptr', line: 11, aval: '85', tval: '85', ahot: false, thot: false,
+      note: '调用 byPtr(&a)。这回实参是地址，形参 p 只有 8 个字节，不复制结构体。' },
+    { mode: 'ptr', line: 11, aval: '85', tval: '85', ahot: false, thot: false,
+      note: 'p 里存的是 a 的地址，箭头指向 a 那块。p 自己没有数据，它只是一根线。' },
+    { mode: 'ptr', line: 6, aval: '100', tval: '85', ahot: true, thot: false,
+      note: 'p->score = 100，顺着箭头改，改的就是 a。函数返回后 a.score 已经是 100。' }
+  ];
+
+  function render(st) {
+    var s = st || STEPS[0];
+
+    as.textContent = s.aval;
+    a.classList.toggle('chg', !!s.ahot);
+    ts.textContent = s.tval;
+    t.classList.toggle('chg', !!s.thot);
+
+    var showT = s.mode === 'val';
+    var showP = s.mode === 'ptr';
+
+    t.style.display = showT ? '' : 'none';
+    p.style.display = showP ? 'flex' : 'none';
+    t.classList.toggle('dim', false);
+
+    if (showP) {
+      p.className = 'pbox hot';
+      pv.textContent = '&a';
+    }
+
+    ctag.textContent = s.mode === 'val' ? '被调函数 byVal 的栈帧'
+                     : s.mode === 'ptr' ? '被调函数 byPtr 的栈帧'
+                     : s.mode === 'gone' ? '已返回，这块空间收回'
+                     : '被调函数的栈帧（尚未进入）';
+
+    btag.textContent = showT ? '12 字节，整块复制'
+                     : showP ? '8 字节，只是一个地址'
+                     : '';
+
+    clear(svg);
+    if (s.mode === 'val' && s.line >= 10) {
+      line(svg, pxy(fig, a, 0.5, 1), pxy(fig, t, 0.5, 0), '#8e44ad', 4, true);
+    }
+    /* 传址的三步都要有这根线：p 一建立就指向 a，改值那一步更要能顺着它看 */
+    if (s.mode === 'ptr') {
+      line(svg, pxy(fig, p, 0.5, 0), pxy(fig, a, 0.5, 1), '#d1620a', 4, false);
+    }
+  }
+
+  var lastState = null;
+  window.__bind(root, STEPS, function (s) {
+    lastState = s;
+    for (var m = 0; m < lines.length; m++)
+      lines[m].classList.toggle('on', !!s && m === s.line);
+    render(s);
+  });
+  /* 窗口尺寸变化后按当前步重画箭头，避免坐标停留在旧尺寸上 */
+  window.addEventListener('resize', function () {
+    if (lastState) render(lastState);
+  });
+})();
+
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('btnToc');
+  var panel=document.getElementById('tocPanel');
+  btn.onclick=function(){
+    panel.classList.toggle('show');
+    btn.classList.toggle('open');
+  };
+  panel.addEventListener('click',function(e){
+    if(e.target.tagName==='A'){ panel.classList.remove('show'); btn.classList.remove('open'); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.toc-group-title'),function(h){
+    h.onclick=function(){ h.parentNode.classList.toggle('open'); };
+  });
+})();
+</script>
+</body>
+</html>
